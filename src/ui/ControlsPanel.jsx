@@ -5,13 +5,13 @@ function SliderRow({ id, label, jargon, value, displayValue, range, onChange, di
   return (
     <div className="space-y-1">
       <div className="flex items-baseline justify-between gap-2">
-        <label htmlFor={id} className="text-sm font-medium text-slate-200">
+        <label htmlFor={id} className="text-sm font-medium text-si-text">
           {label}{' '}
           {jargon && (
-            <span className="text-xs font-normal text-slate-400">({jargon})</span>
+            <span className="text-xs font-normal text-si-muted">({jargon})</span>
           )}
         </label>
-        <span className="font-mono text-sm text-sky-300">{displayValue}</span>
+        <span className="font-mono text-sm text-si-accent">{displayValue}</span>
       </div>
       <input
         id={id}
@@ -22,9 +22,9 @@ function SliderRow({ id, label, jargon, value, displayValue, range, onChange, di
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(Number(e.target.value))}
-        className={`w-full accent-sky-400 ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
+        className={`w-full ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
       />
-      {note && <p className="text-[11px] text-slate-400">{note}</p>}
+      {note && <p className="text-[11px] text-si-muted">{note}</p>}
     </div>
   );
 }
@@ -51,12 +51,12 @@ export default function ControlsPanel({
   return (
     <section
       aria-label="Chip and workload controls"
-      className="space-y-6 rounded-xl border border-slate-800 bg-slate-900/70 p-5"
+      className="space-y-6 rounded-xl border border-si-border bg-si-surface p-5"
     >
       <div className="space-y-4">
-        <h2 className="text-base font-semibold text-white">
+        <h2 className="text-base font-semibold text-si-text">
           1. Pick a Task &amp; Starting Chip
-          <span className="ml-2 text-xs font-normal text-slate-400">
+          <span className="ml-2 text-xs font-normal text-si-muted">
             (Illustrative presets)
           </span>
         </h2>
@@ -64,16 +64,16 @@ export default function ControlsPanel({
         <div className="space-y-1.5">
           <label
             htmlFor="workload-select"
-            className="block text-sm font-medium text-slate-200"
+            className="block text-sm font-medium text-si-text"
           >
             Task to run{' '}
-            <span className="text-xs font-normal text-slate-400">(workload preset)</span>
+            <span className="text-xs font-normal text-si-muted">(workload preset)</span>
           </label>
           <select
             id="workload-select"
             value={selectedWorkloadId}
             onChange={(e) => onSelectWorkloadPreset(e.target.value)}
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-sky-400 focus:outline-none"
+            className="w-full rounded-lg border border-si-border bg-si-bg px-3 py-2 text-sm text-si-text focus:border-si-accent"
           >
             {workloadPresets.map((w) => (
               <option key={w.id} value={w.id}>
@@ -81,22 +81,22 @@ export default function ControlsPanel({
               </option>
             ))}
           </select>
-          <p className="text-xs text-slate-300">{workload.reason}</p>
+          <p className="text-xs text-si-muted">{workload.reason}</p>
         </div>
 
         <div className="space-y-1.5">
           <label
             htmlFor="chip-select"
-            className="block text-sm font-medium text-slate-200"
+            className="block text-sm font-medium text-si-text"
           >
             Starting chip{' '}
-            <span className="text-xs font-normal text-slate-400">(hardware preset)</span>
+            <span className="text-xs font-normal text-si-muted">(hardware preset)</span>
           </label>
           <select
             id="chip-select"
             value={selectedChipId}
             onChange={(e) => onSelectChipPreset(e.target.value)}
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-sky-400 focus:outline-none"
+            className="w-full rounded-lg border border-si-border bg-si-bg px-3 py-2 text-sm text-si-text focus:border-si-accent"
           >
             {chipPresets.map((c) => (
               <option key={c.id} value={c.id}>
@@ -107,12 +107,12 @@ export default function ControlsPanel({
         </div>
       </div>
 
-      <hr className="border-slate-800" />
+      <hr className="border-si-border" />
 
       <div className="space-y-4">
-        <h2 className="text-base font-semibold text-white">
+        <h2 className="text-base font-semibold text-si-text">
           2. Tune Virtual Chip
-          <span className="ml-2 text-xs font-normal text-slate-400">
+          <span className="ml-2 text-xs font-normal text-si-muted">
             (Illustrative values)
           </span>
         </h2>
@@ -192,10 +192,10 @@ export default function ControlsPanel({
         />
       </div>
 
-      <hr className="border-slate-800" />
+      <hr className="border-si-border" />
 
       <div className="space-y-4">
-        <h2 className="text-base font-semibold text-white">
+        <h2 className="text-base font-semibold text-si-text">
           3. Model Options
         </h2>
 
@@ -210,9 +210,9 @@ export default function ControlsPanel({
         />
 
         <div className="space-y-1.5">
-          <span className="block text-sm font-medium text-slate-200">
+          <span className="block text-sm font-medium text-si-text">
             Can math &amp; memory run at the same time?{' '}
-            <span className="text-xs font-normal text-slate-400">(overlapMode)</span>
+            <span className="text-xs font-normal text-si-muted">(overlapMode)</span>
           </span>
           <div className="grid grid-cols-2 gap-2">
             <button
@@ -220,8 +220,8 @@ export default function ControlsPanel({
               onClick={() => onChangeOption('overlapMode', 'ideal')}
               className={`rounded-lg border px-3 py-2 text-left text-xs transition ${
                 options.overlapMode === 'ideal'
-                  ? 'border-sky-400 bg-sky-500/20 text-sky-100'
-                  : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-600'
+                  ? 'border-si-accent si-tint-accent text-si-text'
+                  : 'border-si-border bg-si-bg text-si-muted hover:border-si-accent'
               }`}
             >
               <div className="font-semibold">Overlap together</div>
@@ -232,8 +232,8 @@ export default function ControlsPanel({
               onClick={() => onChangeOption('overlapMode', 'none')}
               className={`rounded-lg border px-3 py-2 text-left text-xs transition ${
                 options.overlapMode === 'none'
-                  ? 'border-sky-400 bg-sky-500/20 text-sky-100'
-                  : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-600'
+                  ? 'border-si-accent si-tint-accent text-si-text'
+                  : 'border-si-border bg-si-bg text-si-muted hover:border-si-accent'
               }`}
             >
               <div className="font-semibold">Wait in turn</div>
@@ -242,52 +242,52 @@ export default function ControlsPanel({
           </div>
         </div>
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
+        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-si-border bg-si-bg p-3">
           <input
             type="checkbox"
             checked={options.useAmdahl}
             onChange={(e) => onChangeOption('useAmdahl', e.target.checked)}
-            className="mt-1 h-4 w-4 accent-sky-400"
+            className="mt-1 h-4 w-4"
           />
           <div className="text-sm">
-            <div className="font-medium text-slate-200">
+            <div className="font-medium text-si-text">
               Account for unparallelizable steps
             </div>
-            <div className="text-xs text-slate-400">
+            <div className="text-xs text-si-muted">
               useAmdahl: {options.useAmdahl ? 'on' : 'off'} (serial bottleneck applied once)
             </div>
           </div>
         </label>
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
+        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-si-border bg-si-bg p-3">
           <input
             type="checkbox"
             checked={options.voltageFollowsFrequency}
             onChange={(e) => onChangeOption('voltageFollowsFrequency', e.target.checked)}
-            className="mt-1 h-4 w-4 accent-sky-400"
+            className="mt-1 h-4 w-4"
           />
           <div className="text-sm">
-            <div className="font-medium text-slate-200">
+            <div className="font-medium text-si-text">
               Voltage scales with clock speed
             </div>
-            <div className="text-xs text-slate-400">
+            <div className="text-xs text-si-muted">
               DVFS (voltageFollowsFrequency: {options.voltageFollowsFrequency ? 'on' : 'off'})
             </div>
           </div>
         </label>
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
+        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-si-border bg-si-bg p-3">
           <input
             type="checkbox"
             checked={options.includeStatic}
             onChange={(e) => onChangeOption('includeStatic', e.target.checked)}
-            className="mt-1 h-4 w-4 accent-sky-400"
+            className="mt-1 h-4 w-4"
           />
           <div className="text-sm">
-            <div className="font-medium text-slate-200">
+            <div className="font-medium text-si-text">
               Include idle leakage power
             </div>
-            <div className="text-xs text-slate-400">
+            <div className="text-xs text-si-muted">
               includeStatic: {options.includeStatic ? 'on' : 'off'} (static leakage estimate)
             </div>
           </div>

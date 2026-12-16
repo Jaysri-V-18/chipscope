@@ -45,20 +45,20 @@ export default function WarpView() {
 
   return (
     <div className="space-y-6">
-      <section className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/70 p-5">
+      <section className="space-y-4 rounded-xl border border-si-border bg-si-surface p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold text-white">
+            <h2 className="text-lg font-semibold text-si-text">
               GPU Lockstep Execution{' '}
-              <span className="text-xs font-normal text-slate-400">
+              <span className="text-xs font-normal text-si-muted">
                 (32-lane warp divergence)
               </span>
             </h2>
-            <p className="mt-1 text-sm text-sky-200">
+            <p className="mt-1 text-sm text-si-accent">
               GPUs run lanes in lockstep, so a split decision makes half the lanes wait.
             </p>
           </div>
-          <span className="rounded-full border border-sky-500/40 bg-sky-500/10 px-3 py-1 text-xs font-medium text-sky-200">
+          <span className="rounded-full border border-si-accent si-tint-accent px-3 py-1 text-xs font-medium text-si-text">
             Simplified Estimate
           </span>
         </div>
@@ -69,11 +69,11 @@ export default function WarpView() {
             <div className="flex items-baseline justify-between gap-2">
               <label
                 htmlFor="warp-if-percent"
-                className="text-xs font-medium text-slate-200"
+                className="text-xs font-medium text-si-text"
               >
                 Lanes taking &ldquo;if&rdquo; branch
               </label>
-              <span className="font-mono text-xs text-sky-300">
+              <span className="font-mono text-xs text-si-accent">
                 {ifPercent}% ({sim.activeLanesIf} / {sim.warpSize} lanes)
               </span>
             </div>
@@ -85,17 +85,17 @@ export default function WarpView() {
               step={ranges.ifPercent.step}
               value={ifPercent}
               onChange={(e) => setIfPercent(Number(e.target.value))}
-              className="w-full accent-sky-400"
+              className="w-full"
             />
           </div>
 
           <div className="space-y-1.5">
             <label
               htmlFor="warp-if-cycles"
-              className="block text-xs font-medium text-slate-200"
+              className="block text-xs font-medium text-si-text"
             >
               &ldquo;if&rdquo; branch length{' '}
-              <span className="text-[11px] font-normal text-slate-400">(cycles)</span>
+              <span className="text-[11px] font-normal text-si-muted">(cycles)</span>
             </label>
             <input
               id="warp-if-cycles"
@@ -111,17 +111,17 @@ export default function WarpView() {
                   )
                 )
               }
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 font-mono text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+              className="w-full rounded-lg border border-si-border bg-si-bg px-3 py-1.5 font-mono text-xs text-si-text focus:border-si-accent"
             />
           </div>
 
           <div className="space-y-1.5">
             <label
               htmlFor="warp-else-cycles"
-              className="block text-xs font-medium text-slate-200"
+              className="block text-xs font-medium text-si-text"
             >
               &ldquo;else&rdquo; branch length{' '}
-              <span className="text-[11px] font-normal text-slate-400">(cycles)</span>
+              <span className="text-[11px] font-normal text-si-muted">(cycles)</span>
             </label>
             <input
               id="warp-else-cycles"
@@ -137,28 +137,22 @@ export default function WarpView() {
                   )
                 )
               }
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 font-mono text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+              className="w-full rounded-lg border border-si-border bg-si-bg px-3 py-1.5 font-mono text-xs text-si-text focus:border-si-accent"
             />
           </div>
         </div>
       </section>
 
       {/* 32-lane visualization */}
-      <section className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/70 p-5">
+      <section className="space-y-4 rounded-xl border border-si-border bg-si-surface p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span
-              className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-                currentPhase === 'if'
-                  ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
-                  : 'border-purple-400/50 bg-purple-500/20 text-purple-200'
-              }`}
-            >
+            <span className="rounded-full border border-si-accent si-tint-accent px-3 py-1 text-xs font-semibold text-si-text">
               {currentPhase === 'if'
                 ? 'Running "if" branch'
                 : 'Running "else" branch'}
             </span>
-            <span className="font-mono text-xs text-slate-300">
+            <span className="font-mono text-xs text-si-muted">
               Cycle {cycle} of {sim.totalCycles} · {activeNowCount}/{sim.warpSize} active ({livePhasePct}%)
             </span>
           </div>
@@ -167,7 +161,7 @@ export default function WarpView() {
             <button
               type="button"
               onClick={() => setIsPlaying((p) => !p)}
-              className="rounded-lg border border-sky-400 bg-sky-500/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-500/30"
+              className="rounded-lg border border-si-accent si-tint-accent px-3 py-1.5 text-xs font-semibold text-si-text hover:opacity-90"
             >
               {isPlaying ? 'Pause' : 'Play'}
             </button>
@@ -177,7 +171,7 @@ export default function WarpView() {
                 setCycle(1);
                 setIsPlaying(true);
               }}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-200 hover:border-slate-500"
+              className="rounded-lg border border-si-border bg-si-bg px-3 py-1.5 text-xs text-si-text hover:border-si-accent"
             >
               Replay
             </button>
@@ -185,20 +179,14 @@ export default function WarpView() {
         </div>
 
         {/* 32 lane squares */}
-        <div className="grid grid-cols-8 gap-2 rounded-xl border border-slate-800 bg-slate-950/80 p-4 sm:grid-cols-16">
+        <div className="grid grid-cols-8 gap-2 rounded-xl border border-si-border bg-si-bg p-4 sm:grid-cols-16">
           {Array.from({ length: sim.warpSize }, (_, idx) => {
             const takesIf = idx < sim.activeLanesIf;
             const isActive = currentPhase === 'if' ? takesIf : !takesIf;
 
-            let squareClass =
-              'border-slate-800 bg-slate-800/50 text-slate-500 opacity-50';
-            if (isActive && currentPhase === 'if') {
-              squareClass =
-                'border-emerald-400 bg-emerald-500/80 text-white shadow-sm shadow-emerald-500/30';
-            } else if (isActive && currentPhase === 'else') {
-              squareClass =
-                'border-purple-400 bg-purple-500/80 text-white shadow-sm shadow-purple-500/30';
-            }
+            const squareClass = isActive
+              ? 'border-si-accent bg-si-accent text-si-accent-contrast font-semibold shadow-sm'
+              : 'border-si-border bg-si-surface-muted text-si-muted';
 
             return (
               <div
@@ -219,7 +207,7 @@ export default function WarpView() {
 
         {/* Cycle timeline bar */}
         <div className="space-y-1.5">
-          <div className="flex justify-between text-[11px] text-slate-400">
+          <div className="flex justify-between text-[11px] text-si-muted">
             <span>
               Timeline ({sim.diverged ? 'diverged: if then else' : 'no divergence: single branch'})
             </span>
@@ -227,14 +215,14 @@ export default function WarpView() {
               {sim.activeLanesIf} &ldquo;if&rdquo; lanes · {sim.activeLanesElse} &ldquo;else&rdquo; lanes
             </span>
           </div>
-          <div className="flex h-3 w-full overflow-hidden rounded-full bg-slate-800">
+          <div className="flex h-3 w-full overflow-hidden rounded-full bg-si-surface-muted">
             {(sim.diverged || sim.activeLanesIf === sim.warpSize) && (
               <div
                 style={{
                   width: `${(sim.ifBranchCycles / sim.totalCycles) * 100}%`,
                 }}
-                className={`transition-opacity ${
-                  currentPhase === 'if' ? 'bg-emerald-500' : 'bg-emerald-500/40'
+                className={`transition-colors ${
+                  currentPhase === 'if' ? 'bg-si-accent' : 'bg-si-surface-muted'
                 }`}
               />
             )}
@@ -243,8 +231,8 @@ export default function WarpView() {
                 style={{
                   width: `${(sim.elseBranchCycles / sim.totalCycles) * 100}%`,
                 }}
-                className={`transition-opacity ${
-                  currentPhase === 'else' ? 'bg-purple-500' : 'bg-purple-500/40'
+                className={`transition-colors ${
+                  currentPhase === 'else' ? 'bg-si-accent' : 'bg-si-surface-muted'
                 }`}
               />
             )}
@@ -253,54 +241,54 @@ export default function WarpView() {
 
         {/* Metrics */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-          <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-            <div className="text-xs text-slate-400">
+          <div className="rounded-lg border border-si-border bg-si-bg p-3">
+            <div className="text-xs text-si-muted">
               Active worker share (utilization)
             </div>
-            <div className="mt-1 font-mono text-xl font-semibold text-white">
+            <div className="mt-1 font-mono text-xl font-semibold text-si-accent">
               {sim.utilization.toFixed(1)}%
             </div>
-            <div className="text-[10px] text-slate-400">Simplified estimate</div>
+            <div className="text-[10px] text-si-muted">Simplified estimate</div>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-            <div className="text-xs text-slate-400">
+          <div className="rounded-lg border border-si-border bg-si-bg p-3">
+            <div className="text-xs text-si-muted">
               Slowdown vs. no split (slowdownFactor)
             </div>
-            <div className="mt-1 font-mono text-xl font-semibold text-amber-300">
+            <div className="mt-1 font-mono text-xl font-semibold text-si-winner">
               {sim.slowdownFactor.toFixed(2)}x
             </div>
-            <div className="text-[10px] text-slate-400">Simplified estimate</div>
+            <div className="text-[10px] text-si-muted">Simplified estimate</div>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-            <div className="text-xs text-slate-400">Total warp cycles</div>
-            <div className="mt-1 font-mono text-xl font-semibold text-white">
+          <div className="rounded-lg border border-si-border bg-si-bg p-3">
+            <div className="text-xs text-si-muted">Total warp cycles</div>
+            <div className="mt-1 font-mono text-xl font-semibold text-si-text">
               {sim.totalCycles}
             </div>
-            <div className="text-[10px] text-slate-400">
+            <div className="text-[10px] text-si-muted">
               Baseline: {sim.noDivergenceCycles} cycles
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-            <div className="text-xs text-slate-400">Lanes per branch</div>
-            <div className="mt-1 font-mono text-base font-semibold text-slate-100">
-              <span className="text-emerald-400">{sim.activeLanesIf} if</span>
-              <span className="text-slate-500"> / </span>
-              <span className="text-purple-400">{sim.activeLanesElse} else</span>
+          <div className="rounded-lg border border-si-border bg-si-bg p-3">
+            <div className="text-xs text-si-muted">Lanes per branch</div>
+            <div className="mt-1 font-mono text-base font-semibold text-si-text">
+              <span className="text-si-accent">{sim.activeLanesIf} if</span>
+              <span className="text-si-muted"> / </span>
+              <span className="text-si-muted">{sim.activeLanesElse} else</span>
             </div>
-            <div className="text-[10px] text-slate-400">Sum = {sim.warpSize}</div>
+            <div className="text-[10px] text-si-muted">Sum = {sim.warpSize}</div>
           </div>
         </div>
       </section>
 
       {/* Assumptions & Disclaimer */}
-      <aside className="space-y-1.5 rounded-xl border border-amber-500/30 bg-amber-950/15 p-4 text-xs text-slate-300">
-        <p className="font-medium text-amber-200">
+      <aside className="space-y-1.5 rounded-xl border border-si-winner si-tint-winner p-4 text-xs text-si-text">
+        <p className="font-medium text-si-text">
           Simplified model: real GPUs have more complex scheduling and can sometimes reduce the cost of divergence.
         </p>
-        <p className="text-slate-400">
+        <p className="text-si-muted">
           Assumption: when lanes split, the no-divergence baseline uses the longer branch (max of &ldquo;if&rdquo; and &ldquo;else&rdquo; cycles).
         </p>
       </aside>

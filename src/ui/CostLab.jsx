@@ -14,6 +14,7 @@ import {
   compareMonolithicVsChiplet,
   sweepCostComparison,
 } from '../model/chiplet.js';
+import { getChartThemeColors, useTheme } from './ThemeContext.jsx';
 
 ChartJS.register(LinearScale, PointElement, LineElement, Tooltip, Legend);
 
@@ -21,13 +22,13 @@ function CostSlider({ id, label, jargon, value, displayValue, range, onChange })
   return (
     <div className="space-y-1">
       <div className="flex items-baseline justify-between gap-2">
-        <label htmlFor={id} className="text-xs font-medium text-slate-200">
+        <label htmlFor={id} className="text-xs font-medium text-si-text">
           {label}{' '}
           {jargon && (
-            <span className="text-[11px] font-normal text-slate-400">({jargon})</span>
+            <span className="text-[11px] font-normal text-si-muted">({jargon})</span>
           )}
         </label>
-        <span className="font-mono text-xs text-sky-300">{displayValue}</span>
+        <span className="font-mono text-xs text-si-accent">{displayValue}</span>
       </div>
       <input
         id={id}
@@ -37,7 +38,7 @@ function CostSlider({ id, label, jargon, value, displayValue, range, onChange })
         step={range.step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full accent-sky-400"
+        className="w-full"
       />
     </div>
   );
@@ -52,6 +53,8 @@ function formatMoney(val) {
  * Interactive Yield & Chiplet Cost Lab.
  */
 export default function CostLab({ demoPreset = null }) {
+  const theme = useTheme();
+  const chartColors = useMemo(() => getChartThemeColors(), [theme]);
   const cfg = coefficients.costAndYield;
   const { ranges, defaults, chartSweep, notModelled } = cfg;
 
@@ -123,8 +126,8 @@ export default function CostLab({ demoPreset = null }) {
           label: 'Die yield (%) — simplified estimate',
           data: pts,
           showLine: true,
-          borderColor: '#38bdf8',
-          backgroundColor: 'rgba(56, 189, 248, 0.2)',
+          borderColor: chartColors.accent,
+          backgroundColor: `${chartColors.accent}33`,
           borderWidth: 2.5,
           pointRadius: 0,
           tension: 0.2,
@@ -133,8 +136,8 @@ export default function CostLab({ demoPreset = null }) {
           label: 'Selected die area',
           data: [{ x: params.dieAreaMm2, y: currentYield * 100 }],
           showLine: false,
-          borderColor: '#34d399',
-          backgroundColor: '#34d399',
+          borderColor: chartColors.winner,
+          backgroundColor: chartColors.winner,
           pointRadius: 6,
         },
       ],
@@ -146,6 +149,7 @@ export default function CostLab({ demoPreset = null }) {
     params.alpha,
     params.dieAreaMm2,
     currentYield,
+    chartColors,
   ]);
 
   const costChartData = useMemo(() => {
@@ -161,8 +165,8 @@ export default function CostLab({ demoPreset = null }) {
         label: 'Monolithic cost per good package',
         data: monoPts,
         showLine: true,
-        borderColor: '#f59e0b',
-        backgroundColor: 'rgba(245, 158, 11, 0.2)',
+        borderColor: chartColors.calculating,
+        backgroundColor: `${chartColors.calculating}33`,
         borderWidth: 2.5,
         pointRadius: 0,
         tension: 0.2,
@@ -171,8 +175,8 @@ export default function CostLab({ demoPreset = null }) {
         label: `Chiplet (${params.chipletCount} compute dies) cost per good package`,
         data: chipPts,
         showLine: true,
-        borderColor: '#a78bfa',
-        backgroundColor: 'rgba(167, 139, 250, 0.2)',
+        borderColor: chartColors.memory,
+        backgroundColor: `${chartColors.memory}33`,
         borderWidth: 2.5,
         pointRadius: 0,
         tension: 0.2,
@@ -186,14 +190,14 @@ export default function CostLab({ demoPreset = null }) {
         )})`,
         data: [{ x: sweep.crossover.areaMm2, y: sweep.crossover.cost }],
         showLine: false,
-        borderColor: '#34d399',
-        backgroundColor: '#34d399',
+        borderColor: chartColors.success,
+        backgroundColor: chartColors.success,
         pointRadius: 7,
       });
     }
 
     return { datasets };
-  }, [sweep, params.chipletCount]);
+  }, [sweep, params.chipletCount, chartColors]);
 
   const yieldChartOptions = useMemo(
     () => ({
@@ -202,7 +206,7 @@ export default function CostLab({ demoPreset = null }) {
       animation: false,
       plugins: {
         legend: {
-          labels: { color: '#e2e8f0', boxWidth: 10, font: { size: 11 } },
+          labels: { color: chartColors.text, boxWidth: 10, font: { size: 11 } },
         },
       },
       scales: {
@@ -213,11 +217,11 @@ export default function CostLab({ demoPreset = null }) {
           title: {
             display: true,
             text: 'Die area (mm²)',
-            color: '#cbd5e1',
+            color: chartColors.muted,
             font: { size: 11 },
           },
-          ticks: { color: '#94a3b8' },
-          grid: { color: 'rgba(148, 163, 184, 0.12)' },
+          ticks: { color: chartColors.muted },
+          grid: { color: chartColors.grid },
         },
         y: {
           type: 'linear',
@@ -226,15 +230,15 @@ export default function CostLab({ demoPreset = null }) {
           title: {
             display: true,
             text: 'Working dies (%)',
-            color: '#cbd5e1',
+            color: chartColors.muted,
             font: { size: 11 },
           },
-          ticks: { color: '#94a3b8' },
-          grid: { color: 'rgba(148, 163, 184, 0.12)' },
+          ticks: { color: chartColors.muted },
+          grid: { color: chartColors.grid },
         },
       },
     }),
-    [chartSweep]
+    [chartSweep, chartColors]
   );
 
   const costChartOptions = useMemo(
@@ -244,7 +248,7 @@ export default function CostLab({ demoPreset = null }) {
       animation: false,
       plugins: {
         legend: {
-          labels: { color: '#e2e8f0', boxWidth: 10, font: { size: 11 } },
+          labels: { color: chartColors.text, boxWidth: 10, font: { size: 11 } },
         },
       },
       scales: {
@@ -253,11 +257,11 @@ export default function CostLab({ demoPreset = null }) {
           title: {
             display: true,
             text: 'Total target silicon area (mm²)',
-            color: '#cbd5e1',
+            color: chartColors.muted,
             font: { size: 11 },
           },
-          ticks: { color: '#94a3b8' },
-          grid: { color: 'rgba(148, 163, 184, 0.12)' },
+          ticks: { color: chartColors.muted },
+          grid: { color: chartColors.grid },
         },
         y: {
           type: 'linear',
@@ -265,20 +269,20 @@ export default function CostLab({ demoPreset = null }) {
           title: {
             display: true,
             text: 'Estimated cost per good package ($)',
-            color: '#cbd5e1',
+            color: chartColors.muted,
             font: { size: 11 },
           },
-          ticks: { color: '#94a3b8' },
-          grid: { color: 'rgba(148, 163, 184, 0.12)' },
+          ticks: { color: chartColors.muted },
+          grid: { color: chartColors.grid },
         },
       },
     }),
-    []
+    [chartColors]
   );
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-amber-500/40 bg-amber-950/20 px-4 py-3 text-xs text-amber-100">
+      <div className="rounded-xl border border-si-winner si-tint-winner px-4 py-3 text-xs text-si-text">
         <strong>Simplified Educational Model:</strong> All cost, defect density, and
         packaging numbers are <strong>{cfg.label}</strong>.
       </div>
@@ -287,11 +291,11 @@ export default function CostLab({ demoPreset = null }) {
         {/* Controls */}
         <section
           aria-label="Yield and chiplet cost controls"
-          className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/70 p-5 lg:col-span-5"
+          className="space-y-4 rounded-xl border border-si-border bg-si-surface p-5 lg:col-span-5"
         >
-          <h2 className="text-base font-semibold text-white">
+          <h2 className="text-base font-semibold text-si-text">
             Manufacturing &amp; Packaging Inputs{' '}
-            <span className="text-xs font-normal text-slate-400">
+            <span className="text-xs font-normal text-si-muted">
               ({cfg.label})
             </span>
           </h2>
@@ -299,10 +303,10 @@ export default function CostLab({ demoPreset = null }) {
           <div className="space-y-1.5">
             <label
               htmlFor="yield-model-select"
-              className="block text-xs font-medium text-slate-200"
+              className="block text-xs font-medium text-si-text"
             >
               Defect yield formula{' '}
-              <span className="text-[11px] font-normal text-slate-400">
+              <span className="text-[11px] font-normal text-si-muted">
                 (yield model)
               </span>
             </label>
@@ -310,7 +314,7 @@ export default function CostLab({ demoPreset = null }) {
               id="yield-model-select"
               value={params.yieldModel}
               onChange={(e) => updateParam('yieldModel', e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+              className="w-full rounded-lg border border-si-border bg-si-bg px-3 py-2 text-xs text-si-text focus:border-si-accent"
             >
               <option value="poisson">Poisson — random uniform defects</option>
               <option value="murphy">Murphy — averaged defect spread</option>
@@ -320,18 +324,18 @@ export default function CostLab({ demoPreset = null }) {
             </select>
           </div>
 
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-si-border bg-si-bg p-3">
             <input
               type="checkbox"
               checked={params.kgdEnabled}
               onChange={(e) => updateParam('kgdEnabled', e.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-sky-400"
+              className="mt-0.5 h-4 w-4"
             />
             <div className="text-xs">
-              <div className="font-medium text-slate-200">
+              <div className="font-medium text-si-text">
                 Test each die before packaging
               </div>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-si-muted">
                 Known-Good-Die (KGD): {params.kgdEnabled ? 'ON' : 'OFF'}
               </div>
             </div>
@@ -434,110 +438,110 @@ export default function CostLab({ demoPreset = null }) {
         {/* Results & Charts */}
         <div className="space-y-6 lg:col-span-7">
           {/* Dynamic Verdict + Summary Numbers */}
-          <section className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/70 p-5">
+          <section className="space-y-4 rounded-xl border border-si-border bg-si-surface p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-semibold text-white">
+              <h2 className="text-base font-semibold text-si-text">
                 Monolithic vs. Chiplets
               </h2>
-              <span className="rounded-full border border-sky-500/40 bg-sky-500/10 px-2.5 py-0.5 text-xs font-medium text-sky-200">
+              <span className="rounded-full border border-si-accent si-tint-accent px-2.5 py-0.5 text-xs font-medium text-si-text">
                 Simplified Estimate
               </span>
             </div>
 
             {dpwInfo.reticleWarning && (
-              <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 px-3.5 py-2.5 text-xs text-rose-200">
+              <div className="rounded-lg border border-si-danger si-tint-danger px-3.5 py-2.5 text-xs text-si-text">
                 <strong>Size warning:</strong> Single die area ({params.dieAreaMm2} mm²)
                 exceeds {cfg.reticleWarningMm2} mm² (the scanner reticle limit is roughly{' '}
                 {cfg.reticleLimitNoteMm2} mm²).
               </div>
             )}
 
-            <div className="rounded-xl border border-emerald-500/35 bg-emerald-950/20 p-4">
-              <div className="text-xs uppercase tracking-wide text-emerald-300">
+            <div className="rounded-xl border-2 border-si-winner bg-si-bg p-4">
+              <div className="text-xs uppercase tracking-wide text-si-winner">
                 Computed Comparison (Simplified Estimate)
               </div>
-              <div className="mt-1 text-lg font-bold text-white">
+              <div className="mt-1 text-lg font-bold text-si-text">
                 {comparison.headline}
               </div>
-              <p className="mt-1 text-xs text-slate-200">{comparison.reason}</p>
+              <p className="mt-1 text-xs text-si-muted">{comparison.reason}</p>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-                <div className="text-xs text-slate-300">Single-piece cost</div>
-                <div className="text-[11px] text-slate-400">
+              <div className="rounded-lg border border-si-border bg-si-bg p-3">
+                <div className="text-xs text-si-text">Single-piece cost</div>
+                <div className="text-[11px] text-si-muted">
                   Monolithic · simplified estimate
                 </div>
-                <div className="mt-1 font-mono text-lg font-semibold text-amber-300">
+                <div className="mt-1 font-mono text-lg font-semibold text-si-calculating">
                   {formatMoney(comparison.monolithic.costPerGoodPackage)}
                 </div>
               </div>
 
-              <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-                <div className="text-xs text-slate-300">
+              <div className="rounded-lg border border-si-border bg-si-bg p-3">
+                <div className="text-xs text-si-text">
                   Multi-piece cost ({params.chipletCount} compute)
                 </div>
-                <div className="text-[11px] text-slate-400">
+                <div className="text-[11px] text-si-muted">
                   Chiplets · equal split is a simplification
                 </div>
-                <div className="mt-1 font-mono text-lg font-semibold text-purple-300">
+                <div className="mt-1 font-mono text-lg font-semibold text-si-memory">
                   {formatMoney(comparison.chiplet.costPerGoodPackage)}
                 </div>
               </div>
 
-              <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-                <div className="text-xs text-slate-300">Dies per wafer (single die)</div>
-                <div className="text-[11px] text-slate-400">{dpwInfo.note}</div>
-                <div className="mt-1 font-mono text-lg font-semibold text-sky-300">
+              <div className="rounded-lg border border-si-border bg-si-bg p-3">
+                <div className="text-xs text-si-text">Dies per wafer (single die)</div>
+                <div className="text-[11px] text-si-muted">{dpwInfo.note}</div>
+                <div className="mt-1 font-mono text-lg font-semibold text-si-accent">
                   {dpwInfo.count.toFixed(1)}{' '}
-                  <span className="text-xs font-normal text-slate-400">
+                  <span className="text-xs font-normal text-si-muted">
                     ({(currentYield * 100).toFixed(1)}% yield)
                   </span>
                 </div>
               </div>
             </div>
 
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-si-muted">
               {comparison.split.partitionNote} Packaging cost scales as $
               {params.packagingBase} + ${params.packagingPerChiplet} × n dies ({cfg.label}).
             </p>
           </section>
 
           {/* Chart 1: Yield vs die area */}
-          <section className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/70 p-5">
+          <section className="space-y-3 rounded-xl border border-si-border bg-si-surface p-5">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-white">
+              <h3 className="text-sm font-semibold text-si-text">
                 How Chip Size Affects Survival Rate{' '}
-                <span className="text-xs font-normal text-slate-400">
+                <span className="text-xs font-normal text-si-muted">
                   (Yield vs. die area)
                 </span>
               </h3>
-              <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">
+              <span className="rounded bg-si-surface-muted px-2 py-0.5 text-[10px] text-si-muted">
                 Simplified estimate
               </span>
             </div>
-            <div className="h-56 w-full rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-              <Scatter data={yieldChartData} options={yieldChartOptions} />
+            <div className="h-56 w-full rounded-lg border border-si-border bg-si-bg p-3">
+              <Scatter key={theme} data={yieldChartData} options={yieldChartOptions} />
             </div>
           </section>
 
           {/* Chart 2: Monolithic vs Chiplet cost across die sizes */}
-          <section className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/70 p-5">
+          <section className="space-y-3 rounded-xl border border-si-border bg-si-surface p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-white">
+              <h3 className="text-sm font-semibold text-si-text">
                 Single Piece vs. Chiplets Across Sizes{' '}
-                <span className="text-xs font-normal text-slate-400">
+                <span className="text-xs font-normal text-si-muted">
                   (Cost crossover chart)
                 </span>
               </h3>
-              <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">
+              <span className="rounded bg-si-surface-muted px-2 py-0.5 text-[10px] text-si-muted">
                 Simplified estimate
               </span>
             </div>
-            <div className="h-60 w-full rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-              <Scatter data={costChartData} options={costChartOptions} />
+            <div className="h-60 w-full rounded-lg border border-si-border bg-si-bg p-3">
+              <Scatter key={theme} data={costChartData} options={costChartOptions} />
             </div>
-            <p className="text-xs text-slate-300">
+            <p className="text-xs text-si-muted">
               {sweep.crossover
                 ? `Crossover point (simplified estimate): around ${Math.round(
                     sweep.crossover.areaMm2
@@ -547,11 +551,11 @@ export default function CostLab({ demoPreset = null }) {
           </section>
 
           {/* What is NOT modelled */}
-          <aside className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-xs text-slate-300">
-            <div className="mb-1.5 font-semibold text-slate-200">
+          <aside className="rounded-xl border border-si-border bg-si-surface p-4 text-xs text-si-text">
+            <div className="mb-1.5 font-semibold text-si-text">
               What is NOT modelled here ({cfg.label}):
             </div>
-            <ul className="list-disc space-y-1 pl-5 text-slate-400">
+            <ul className="list-disc space-y-1 pl-5 text-si-muted">
               {notModelled.map((item) => (
                 <li key={item}>{item}</li>
               ))}

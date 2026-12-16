@@ -18,17 +18,17 @@ export default function DemoBanner({
   return (
     <aside
       aria-label="Guided demo walkthrough"
-      className="rounded-2xl border border-sky-400/50 bg-sky-950/40 p-4 shadow-lg"
+      className="rounded-2xl border border-si-accent si-tint-accent p-4 shadow-lg"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-sky-400/40 bg-sky-500/20 px-2.5 py-0.5 text-xs font-semibold text-sky-200">
+            <span className="rounded-full border border-si-accent bg-si-surface px-2.5 py-0.5 text-xs font-semibold text-si-accent">
               Demo Step {stepIndex + 1} of {totalSteps}
             </span>
-            <h2 className="text-sm font-bold text-white">{title}</h2>
+            <h2 className="text-sm font-bold text-si-text">{title}</h2>
           </div>
-          <p className="max-w-3xl text-sm leading-relaxed text-slate-200">
+          <p className="max-w-3xl text-sm leading-relaxed text-si-text">
             {caption}
           </p>
         </div>
@@ -38,7 +38,7 @@ export default function DemoBanner({
             <button
               type="button"
               onClick={onAction}
-              className="rounded-lg border border-emerald-400/60 bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-100 transition hover:bg-emerald-500/30"
+              className="rounded-lg border border-si-success si-tint-success px-3 py-1.5 text-xs font-semibold text-si-text transition hover:opacity-90"
             >
               {actionLabel}
             </button>
@@ -47,21 +47,21 @@ export default function DemoBanner({
             type="button"
             onClick={onBack}
             disabled={stepIndex === 0}
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-500 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-lg border border-si-border bg-si-bg px-3 py-1.5 text-xs font-medium text-si-text transition hover:border-si-accent disabled:cursor-not-allowed disabled:opacity-40"
           >
             Back
           </button>
           <button
             type="button"
             onClick={stepIndex === totalSteps - 1 ? onExit : onNext}
-            className="rounded-lg border border-sky-400 bg-sky-500/25 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-sky-500/35"
+            className="rounded-lg border border-si-accent bg-si-accent px-3.5 py-1.5 text-xs font-semibold text-si-accent-contrast transition hover:opacity-90"
           >
             {stepIndex === totalSteps - 1 ? 'Finish' : 'Next'}
           </button>
           <button
             type="button"
             onClick={onExit}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 transition hover:border-slate-500 hover:text-white"
+            className="rounded-lg border border-si-border bg-si-surface px-3 py-1.5 text-xs text-si-muted transition hover:border-si-accent hover:text-si-text"
           >
             Exit
           </button>

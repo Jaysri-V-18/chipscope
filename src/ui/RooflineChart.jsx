@@ -11,6 +11,7 @@ import {
 import { Scatter } from 'react-chartjs-2';
 import { evaluate } from '../model/roofline.js';
 import { explainPerformanceGap } from '../model/bottleneck.js';
+import { getChartThemeColors, useTheme } from './ThemeContext.jsx';
 
 ChartJS.register(
   LogarithmicScale,
@@ -34,6 +35,8 @@ function formatAxisTick(value) {
  * Interactive log-log Roofline Chart using Chart.js and evaluate() only.
  */
 export default function RooflineChart({ chip, workload, options, result }) {
+  const theme = useTheme();
+  const chartColors = useMemo(() => getChartThemeColors(), [theme]);
   const isMemoryBound = result.bound === 'memory';
 
   const gapAnalysis = useMemo(
@@ -83,8 +86,14 @@ export default function RooflineChart({ chip, workload, options, result }) {
           label: 'Upper bound (ideal)',
           data: roofPoints,
           showLine: true,
-          borderColor: '#38bdf8',
-          backgroundColor: 'rgba(56, 189, 248, 0.2)',
+          borderColor: chartColors.accent,
+          backgroundColor: `${chartColors.accent}33`,
+          segment: {
+            borderColor: (ctx) =>
+              ctx.p0?.parsed?.x < ridge * 0.999
+                ? chartColors.memory
+                : chartColors.calculating,
+          },
           borderWidth: 2.5,
           pointRadius: 0,
           pointHoverRadius: 4,
@@ -94,8 +103,8 @@ export default function RooflineChart({ chip, workload, options, result }) {
           label: 'Amdahl-limited ceiling',
           data: amdahlLine,
           showLine: true,
-          borderColor: '#fbbf24',
-          backgroundColor: 'rgba(251, 191, 36, 0.2)',
+          borderColor: chartColors.winner,
+          backgroundColor: `${chartColors.winner}33`,
           borderWidth: 2,
           borderDash: [6, 6],
           pointRadius: 0,
@@ -106,14 +115,14 @@ export default function RooflineChart({ chip, workload, options, result }) {
           label: 'Modelled achieved performance',
           data: achievedDot,
           showLine: false,
-          borderColor: '#34d399',
-          backgroundColor: '#34d399',
+          borderColor: isMemoryBound ? chartColors.memory : chartColors.calculating,
+          backgroundColor: isMemoryBound ? chartColors.memory : chartColors.calculating,
           pointRadius: 7,
           pointHoverRadius: 9,
         },
       ],
     };
-  }, [chip, result]);
+  }, [chip, result, chartColors, isMemoryBound]);
 
   const chartOptions = useMemo(
     () => ({
@@ -124,7 +133,7 @@ export default function RooflineChart({ chip, workload, options, result }) {
         legend: {
           position: 'top',
           labels: {
-            color: '#e2e8f0',
+            color: chartColors.text,
             usePointStyle: true,
             boxWidth: 10,
             font: { size: 12 },
@@ -151,32 +160,32 @@ export default function RooflineChart({ chip, workload, options, result }) {
           title: {
             display: true,
             text: 'Math per byte moved — Arithmetic Intensity (FLOP/byte, log scale)',
-            color: '#cbd5e1',
+            color: chartColors.muted,
             font: { size: 12 },
           },
           ticks: {
-            color: '#94a3b8',
+            color: chartColors.muted,
             callback: (val) => formatAxisTick(Number(val)),
           },
-          grid: { color: 'rgba(148, 163, 184, 0.12)' },
+          grid: { color: chartColors.grid },
         },
         y: {
           type: 'logarithmic',
           title: {
             display: true,
             text: 'Speed — GFLOP/s (log scale)',
-            color: '#cbd5e1',
+            color: chartColors.muted,
             font: { size: 12 },
           },
           ticks: {
-            color: '#94a3b8',
+            color: chartColors.muted,
             callback: (val) => formatAxisTick(Number(val)),
           },
-          grid: { color: 'rgba(148, 163, 184, 0.12)' },
+          grid: { color: chartColors.grid },
         },
       },
     }),
-    [chartData.minAI, chartData.maxAI]
+    [chartData.minAI, chartData.maxAI, chartColors]
   );
 
   const isNearCeiling = gapAnalysis.efficiencyPct >= 99;
@@ -184,59 +193,62 @@ export default function RooflineChart({ chip, workload, options, result }) {
   return (
     <section
       aria-label="Roofline chart and gap explanation"
-      className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/70 p-5"
+      className="space-y-4 rounded-xl border border-si-border bg-si-surface p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold text-white">
+          <h2 className="text-base font-semibold text-si-text">
             Speed Ceiling Chart{' '}
-            <span className="text-xs font-normal text-slate-400">(Roofline model)</span>
+            <span className="text-xs font-normal text-si-muted">(Roofline model)</span>
           </h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-si-muted">
             Simplified estimate comparing your workload against chip limits.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <span
-            className={`rounded-full border px-3 py-1 text-xs font-medium ${
-              isMemoryBound
-                ? 'border-purple-400/40 bg-purple-500/15 text-purple-200'
-                : 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium text-si-text ${
+              isMemoryBound ? 'si-tint-memory' : 'si-tint-calculating'
             }`}
           >
+            <span
+              className={`inline-block h-2 w-2 rounded-full ${
+                isMemoryBound ? 'bg-si-memory' : 'bg-si-calculating'
+              }`}
+            />
             {isMemoryBound ? 'Waiting for memory' : 'Limited by calculation'}{' '}
-            <span className="opacity-75">
+            <span className="text-si-muted">
               ({isMemoryBound ? 'Memory-bound' : 'Compute-bound'})
             </span>
           </span>
-          <span className="rounded-full border border-sky-500/40 bg-sky-500/10 px-2.5 py-1 text-xs font-medium text-sky-200">
+          <span className="rounded-full border border-si-accent si-tint-accent px-2.5 py-1 text-xs font-medium text-si-text">
             Simplified Estimate
           </span>
         </div>
       </div>
 
-      <div className="h-72 w-full rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-        <Scatter data={chartData} options={chartOptions} />
+      <div className="h-72 w-full rounded-lg border border-si-border bg-si-bg p-3">
+        <Scatter key={theme} data={chartData} options={chartOptions} />
       </div>
 
       {/* Plain-English gap explanation */}
-      <div className="space-y-2.5 rounded-lg border border-slate-800 bg-slate-950/70 p-4">
+      <div className="space-y-2.5 rounded-lg border border-si-border bg-si-bg p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div className="text-sm font-semibold text-white">
+          <div className="text-sm font-semibold text-si-text">
             You reach {gapAnalysis.efficiencyPct}% of the ideal ceiling.{' '}
-            <span className="text-xs font-normal text-slate-400">
+            <span className="text-xs font-normal text-si-muted">
               (efficiency = {(result.efficiency * 100).toFixed(1)}% · simplified estimate)
             </span>
           </div>
         </div>
 
         {isNearCeiling ? (
-          <p className="text-xs text-slate-300">
+          <p className="text-xs text-si-muted">
             Performance is essentially at the simplified roofline ceiling for this workload.
           </p>
         ) : (
-          <p className="text-xs text-slate-300">
-            Relaxing one assumption at a time in <code className="text-slate-200">evaluate()</code>{' '}
+          <p className="text-xs text-si-muted">
+            Relaxing one assumption at a time in <code className="text-si-text">evaluate()</code>{' '}
             shows how much of the remaining gap each factor explains:
           </p>
         )}
@@ -245,17 +257,17 @@ export default function RooflineChart({ chip, workload, options, result }) {
           {gapAnalysis.causes.map((cause) => (
             <li
               key={cause.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-800/80 bg-slate-900/50 px-3 py-2"
+              className="flex flex-wrap items-center justify-between gap-2 rounded border border-si-border bg-si-surface px-3 py-2"
             >
               <div>
-                <span className="font-medium text-slate-200">{cause.label}</span>{' '}
-                <span className="text-slate-400">({cause.jargon})</span>
+                <span className="font-medium text-si-text">{cause.label}</span>{' '}
+                <span className="text-si-muted">({cause.jargon})</span>
               </div>
-              <div className="font-mono text-sky-300">
+              <div className="font-mono text-si-accent">
                 {cause.alreadyIdeal ? (
-                  <span className="text-slate-400">Already ideal (+0%)</span>
+                  <span className="text-si-muted">Already ideal (+0%)</span>
                 ) : cause.recoveredPctPoints < 0.05 ? (
-                  <span className="text-slate-400">+0.0% (other limit dominates)</span>
+                  <span className="text-si-muted">+0.0% (other limit dominates)</span>
                 ) : (
                   <span>
                     +{cause.recoveredPctPoints.toFixed(1)} percentage pts (+

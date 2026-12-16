@@ -5,13 +5,13 @@ import React from 'react';
  */
 export default function ComingSoon({ title, description, onBackHome }) {
   return (
-    <section className="mx-auto max-w-2xl space-y-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center">
-      <span className="inline-block rounded-full border border-sky-500/40 bg-sky-500/10 px-3 py-1 text-xs font-medium text-sky-200">
+    <section className="mx-auto max-w-2xl space-y-4 rounded-2xl border border-si-border bg-si-surface p-8 text-center">
+      <span className="inline-block rounded-full border border-si-accent si-tint-accent px-3 py-1 text-xs font-medium text-si-text">
         Coming soon
       </span>
-      <h2 className="text-2xl font-bold text-white">{title}</h2>
-      <p className="text-sm text-slate-300">{description}</p>
-      <p className="text-xs text-slate-400">
+      <h2 className="text-2xl font-bold text-si-text">{title}</h2>
+      <p className="text-sm text-si-muted">{description}</p>
+      <p className="text-xs text-si-muted">
         Simplified educational model. All values in ChipScope are illustrative.
       </p>
       {onBackHome && (
@@ -19,7 +19,7 @@ export default function ComingSoon({ title, description, onBackHome }) {
           <button
             type="button"
             onClick={onBackHome}
-            className="rounded-xl border border-slate-700 bg-slate-950 px-4 py-2 text-sm font-medium text-slate-200 hover:border-sky-400 hover:text-white"
+            className="rounded-xl border border-si-border bg-si-bg px-4 py-2 text-sm font-medium text-si-text hover:border-si-accent"
           >
             Back to Home
           </button>

@@ -11,6 +11,7 @@ import { Scatter } from 'react-chartjs-2';
 import presets from '../../data/presets.json';
 import coefficients from '../../data/coefficients.json';
 import { explore } from '../model/explore.js';
+import { getChartThemeColors, useTheme } from './ThemeContext.jsx';
 
 ChartJS.register(LinearScale, PointElement, LineElement, Tooltip, Legend);
 
@@ -25,6 +26,8 @@ function formatDuration(seconds) {
  * Basic Design Space Explorer UI (polished home screen comes later).
  */
 export default function Explorer({ demoPreset = null }) {
+  const theme = useTheme();
+  const chartColors = useMemo(() => getChartThemeColors(), [theme]);
   const exploreCfg = coefficients.explore;
   const { defaultConstraints, constraintRanges } = exploreCfg;
 
@@ -85,16 +88,16 @@ export default function Explorer({ demoPreset = null }) {
         label: 'Feasible designs (sample)',
         data: otherFeasible,
         showLine: false,
-        backgroundColor: 'rgba(148, 163, 184, 0.35)',
-        borderColor: 'rgba(148, 163, 184, 0.5)',
+        backgroundColor: `${chartColors.muted}55`,
+        borderColor: `${chartColors.muted}88`,
         pointRadius: 3,
       },
       {
         label: 'Best trade-offs (Pareto front)',
         data: paretoPts,
         showLine: true,
-        backgroundColor: '#38bdf8',
-        borderColor: '#38bdf8',
+        backgroundColor: chartColors.accent,
+        borderColor: chartColors.accent,
         borderWidth: 2,
         pointRadius: 6,
         pointHoverRadius: 8,
@@ -112,15 +115,15 @@ export default function Explorer({ demoPreset = null }) {
           },
         ],
         showLine: false,
-        backgroundColor: '#34d399',
-        borderColor: '#34d399',
+        backgroundColor: chartColors.winner,
+        borderColor: chartColors.winner,
         pointRadius: 9,
         pointHoverRadius: 11,
       });
     }
 
     return { datasets };
-  }, [result]);
+  }, [result, chartColors]);
 
   const paretoChartOptions = useMemo(
     () => ({
@@ -137,7 +140,7 @@ export default function Explorer({ demoPreset = null }) {
       },
       plugins: {
         legend: {
-          labels: { color: '#e2e8f0', boxWidth: 10, font: { size: 11 } },
+          labels: { color: chartColors.text, boxWidth: 10, font: { size: 11 } },
         },
         tooltip: {
           callbacks: {
@@ -158,11 +161,11 @@ export default function Explorer({ demoPreset = null }) {
           title: {
             display: true,
             text: 'Estimated time (ms) — lower is faster',
-            color: '#cbd5e1',
+            color: chartColors.muted,
             font: { size: 11 },
           },
-          ticks: { color: '#94a3b8' },
-          grid: { color: 'rgba(148, 163, 184, 0.12)' },
+          ticks: { color: chartColors.muted },
+          grid: { color: chartColors.grid },
         },
         y: {
           type: 'linear',
@@ -170,20 +173,20 @@ export default function Explorer({ demoPreset = null }) {
           title: {
             display: true,
             text: 'Estimated power (W) — lower is cooler',
-            color: '#cbd5e1',
+            color: chartColors.muted,
             font: { size: 11 },
           },
-          ticks: { color: '#94a3b8' },
-          grid: { color: 'rgba(148, 163, 184, 0.12)' },
+          ticks: { color: chartColors.muted },
+          grid: { color: chartColors.grid },
         },
       },
     }),
-    []
+    [chartColors]
   );
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-amber-500/40 bg-amber-950/20 px-4 py-3 text-xs text-amber-100">
+      <div className="rounded-xl border border-si-winner si-tint-winner px-4 py-3 text-xs text-si-text">
         <strong>Simplified Educational Search:</strong> Searches{' '}
         {(
           exploreCfg.grid.cores.length *
@@ -191,21 +194,21 @@ export default function Explorer({ demoPreset = null }) {
           exploreCfg.grid.bandwidthGBs.length *
           exploreCfg.grid.cacheKB.length
         ).toLocaleString()}{' '}
-        illustrative virtual chips using <code className="text-amber-200">evaluate()</code>,{' '}
-        <code className="text-amber-200">powerEstimate()</code>,{' '}
-        <code className="text-amber-200">areaEstimate()</code>, and{' '}
-        <code className="text-amber-200">packageCost()</code>. All outputs are simplified estimates.
+        illustrative virtual chips using <code className="font-semibold text-si-text">evaluate()</code>,{' '}
+        <code className="font-semibold text-si-text">powerEstimate()</code>,{' '}
+        <code className="font-semibold text-si-text">areaEstimate()</code>, and{' '}
+        <code className="font-semibold text-si-text">packageCost()</code>. All outputs are simplified estimates.
       </div>
 
       {/* Controls */}
-      <section className="grid grid-cols-1 gap-4 rounded-xl border border-slate-800 bg-slate-900/70 p-5 md:grid-cols-4">
+      <section className="grid grid-cols-1 gap-4 rounded-xl border border-si-border bg-si-surface p-5 md:grid-cols-4">
         <div className="space-y-1.5">
           <label
             htmlFor="explore-workload"
-            className="block text-xs font-medium text-slate-200"
+            className="block text-xs font-medium text-si-text"
           >
             Task to optimize for{' '}
-            <span className="text-[11px] font-normal text-slate-400">(workload)</span>
+            <span className="text-[11px] font-normal text-si-muted">(workload)</span>
           </label>
           <select
             id="explore-workload"
@@ -214,7 +217,7 @@ export default function Explorer({ demoPreset = null }) {
               setWorkloadId(e.target.value);
               setSelectedDesignId(null);
             }}
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+            className="w-full rounded-lg border border-si-border bg-si-bg px-3 py-2 text-xs text-si-text focus:border-si-accent"
           >
             {presets.workloads.map((w) => (
               <option key={w.id} value={w.id}>
@@ -228,11 +231,11 @@ export default function Explorer({ demoPreset = null }) {
           <div className="flex items-baseline justify-between">
             <label
               htmlFor="explore-max-watts"
-              className="text-xs font-medium text-slate-200"
+              className="text-xs font-medium text-si-text"
             >
-              Power limit <span className="text-[11px] text-slate-400">(maxWatts)</span>
+              Power limit <span className="text-[11px] text-si-muted">(maxWatts)</span>
             </label>
-            <span className="font-mono text-xs text-sky-300">{maxWatts} W</span>
+            <span className="font-mono text-xs text-si-accent">{maxWatts} W</span>
           </div>
           <input
             id="explore-max-watts"
@@ -245,7 +248,7 @@ export default function Explorer({ demoPreset = null }) {
               setMaxWatts(Number(e.target.value));
               setSelectedDesignId(null);
             }}
-            className="w-full accent-sky-400"
+            className="w-full"
           />
         </div>
 
@@ -253,11 +256,11 @@ export default function Explorer({ demoPreset = null }) {
           <div className="flex items-baseline justify-between">
             <label
               htmlFor="explore-max-mm2"
-              className="text-xs font-medium text-slate-200"
+              className="text-xs font-medium text-si-text"
             >
-              Chip size limit <span className="text-[11px] text-slate-400">(maxMm2)</span>
+              Chip size limit <span className="text-[11px] text-si-muted">(maxMm2)</span>
             </label>
-            <span className="font-mono text-xs text-sky-300">{maxMm2} mm²</span>
+            <span className="font-mono text-xs text-si-accent">{maxMm2} mm²</span>
           </div>
           <input
             id="explore-max-mm2"
@@ -270,17 +273,17 @@ export default function Explorer({ demoPreset = null }) {
               setMaxMm2(Number(e.target.value));
               setSelectedDesignId(null);
             }}
-            className="w-full accent-sky-400"
+            className="w-full"
           />
         </div>
 
         <div className="space-y-1.5">
           <label
             htmlFor="explore-objective"
-            className="block text-xs font-medium text-slate-200"
+            className="block text-xs font-medium text-si-text"
           >
             Best means lowest...{' '}
-            <span className="text-[11px] font-normal text-slate-400">(objective)</span>
+            <span className="text-[11px] font-normal text-si-muted">(objective)</span>
           </label>
           <select
             id="explore-objective"
@@ -289,7 +292,7 @@ export default function Explorer({ demoPreset = null }) {
               setObjective(e.target.value);
               setSelectedDesignId(null);
             }}
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+            className="w-full rounded-lg border border-si-border bg-si-bg px-3 py-2 text-xs text-si-text focus:border-si-accent"
           >
             <option value="time">Fastest finish (time)</option>
             <option value="energy">Least battery/electricity used (energy)</option>
@@ -299,56 +302,56 @@ export default function Explorer({ demoPreset = null }) {
       </section>
 
       {/* Winner Summary */}
-      <section className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/70 p-5">
+      <section className="space-y-3 rounded-xl border border-si-border bg-si-surface p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-white">
+          <h2 className="text-base font-semibold text-si-text">
             Winning Virtual Chip{' '}
-            <span className="text-xs font-normal text-slate-400">
+            <span className="text-xs font-normal text-si-muted">
               ({result.feasible.length} feasible / {result.rejected.length} rejected)
             </span>
           </h2>
-          <span className="rounded-full border border-sky-500/40 bg-sky-500/10 px-2.5 py-0.5 text-xs font-medium text-sky-200">
+          <span className="rounded-full border border-si-accent si-tint-accent px-2.5 py-0.5 text-xs font-medium text-si-text">
             Simplified Estimate
           </span>
         </div>
 
         {result.winner ? (
           <div className="space-y-3">
-            <div className="rounded-xl border border-emerald-500/35 bg-emerald-950/20 p-4">
+            <div className="rounded-xl border-2 border-si-winner bg-si-bg p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div className="text-lg font-bold text-white">
+                <div className="text-lg font-bold text-si-text">
                   {result.winner.chip.cores} cores · {result.winner.chip.clockGHz.toFixed(1)} GHz ·{' '}
                   {result.winner.chip.bandwidthGBs} GB/s · {result.winner.chip.cacheKB / 1024} MB cache
                 </div>
-                <span className="font-mono text-xs text-emerald-300">
+                <span className="font-mono text-xs font-semibold text-si-winner">
                   {result.baselineSpeedup.toFixed(2)} times faster than a typical laptop chip
                 </span>
               </div>
-              <p className="mt-2 text-xs text-slate-200">{result.explanation}</p>
+              <p className="mt-2 text-xs text-si-muted">{result.explanation}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 text-xs">
-                <div className="text-slate-400">Time (simplified estimate)</div>
-                <div className="mt-1 font-mono text-base font-semibold text-white">
+              <div className="rounded-lg border border-si-border bg-si-bg p-3 text-xs">
+                <div className="text-si-muted">Time (simplified estimate)</div>
+                <div className="mt-1 font-mono text-base font-semibold text-si-text">
                   {formatDuration(result.winner.timeSeconds)}
                 </div>
               </div>
-              <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 text-xs">
-                <div className="text-slate-400">Power (simplified estimate)</div>
-                <div className="mt-1 font-mono text-base font-semibold text-white">
+              <div className="rounded-lg border border-si-border bg-si-bg p-3 text-xs">
+                <div className="text-si-muted">Power (simplified estimate)</div>
+                <div className="mt-1 font-mono text-base font-semibold text-si-text">
                   {result.winner.totalWatts.toFixed(1)} W
                 </div>
               </div>
-              <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 text-xs">
-                <div className="text-slate-400">Chip area (simplified estimate)</div>
-                <div className="mt-1 font-mono text-base font-semibold text-white">
+              <div className="rounded-lg border border-si-border bg-si-bg p-3 text-xs">
+                <div className="text-si-muted">Chip area (simplified estimate)</div>
+                <div className="mt-1 font-mono text-base font-semibold text-si-text">
                   {result.winner.totalMm2.toFixed(1)} mm²
                 </div>
               </div>
-              <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 text-xs">
-                <div className="text-slate-400">Cost (illustrative estimate)</div>
-                <div className="mt-1 font-mono text-base font-semibold text-white">
+              <div className="rounded-lg border border-si-border bg-si-bg p-3 text-xs">
+                <div className="text-si-muted">Cost (illustrative estimate)</div>
+                <div className="mt-1 font-mono text-base font-semibold text-si-text">
                   {Number.isFinite(result.winner.costUsd)
                     ? `$${result.winner.costUsd.toFixed(0)}`
                     : 'Not viable'}
@@ -357,18 +360,18 @@ export default function Explorer({ demoPreset = null }) {
             </div>
           </div>
         ) : (
-          <p className="text-sm text-rose-300">{result.explanation}</p>
+          <p className="text-sm text-si-danger">{result.explanation}</p>
         )}
 
         {/* Robustness & Counterfactual lines */}
-        <div className="space-y-2 border-t border-slate-800 pt-3 text-xs">
-          <div className="rounded-lg border border-slate-800 bg-slate-950/60 px-3.5 py-2.5 text-slate-200">
-            <span className="font-semibold text-sky-300">Assumption check (robustness): </span>
+        <div className="space-y-2 border-t border-si-border pt-3 text-xs">
+          <div className="rounded-lg border border-si-border bg-si-bg px-3.5 py-2.5 text-si-text">
+            <span className="font-semibold text-si-accent">Assumption check (robustness): </span>
             {result.robustness.summary}
           </div>
           {result.counterfactual && (
-            <div className="rounded-lg border border-slate-800 bg-slate-950/60 px-3.5 py-2.5 text-slate-200">
-              <span className="font-semibold text-amber-300">What-if (counterfactual): </span>
+            <div className="rounded-lg border border-si-border bg-si-bg px-3.5 py-2.5 text-si-text">
+              <span className="font-semibold text-si-winner">What-if (counterfactual): </span>
               {result.counterfactual.summary}
             </div>
           )}
@@ -377,83 +380,83 @@ export default function Explorer({ demoPreset = null }) {
 
       {/* Pareto Chart + Selected Point Details */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/70 p-5 lg:col-span-7">
+        <section className="space-y-3 rounded-xl border border-si-border bg-si-surface p-5 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-semibold text-white">
+              <h3 className="text-sm font-semibold text-si-text">
                 Speed vs. Power Trade-off{' '}
-                <span className="text-xs font-normal text-slate-400">
+                <span className="text-xs font-normal text-si-muted">
                   (Pareto front — click any dot to inspect)
                 </span>
               </h3>
             </div>
-            <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">
+            <span className="rounded bg-si-surface-muted px-2 py-0.5 text-[10px] text-si-muted">
               Simplified estimate
             </span>
           </div>
-          <div className="h-72 w-full rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-            <Scatter data={paretoChartData} options={paretoChartOptions} />
+          <div className="h-72 w-full rounded-lg border border-si-border bg-si-bg p-3">
+            <Scatter key={theme} data={paretoChartData} options={paretoChartOptions} />
           </div>
         </section>
 
-        <section className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/70 p-5 lg:col-span-5">
-          <h3 className="text-sm font-semibold text-white">
+        <section className="space-y-3 rounded-xl border border-si-border bg-si-surface p-5 lg:col-span-5">
+          <h3 className="text-sm font-semibold text-si-text">
             Inspected Design Details{' '}
-            <span className="text-xs font-normal text-slate-400">
+            <span className="text-xs font-normal text-si-muted">
               (Simplified estimate)
             </span>
           </h3>
           {inspectedDesign ? (
             <dl className="space-y-1.5 text-xs">
-              <div className="flex justify-between border-b border-slate-800/70 py-1">
-                <dt className="text-slate-400">Worker units (cores)</dt>
-                <dd className="font-mono text-slate-100">{inspectedDesign.chip.cores}</dd>
+              <div className="flex justify-between border-b border-si-border py-1">
+                <dt className="text-si-muted">Worker units (cores)</dt>
+                <dd className="font-mono text-si-text">{inspectedDesign.chip.cores}</dd>
               </div>
-              <div className="flex justify-between border-b border-slate-800/70 py-1">
-                <dt className="text-slate-400">Clock speed</dt>
-                <dd className="font-mono text-slate-100">
+              <div className="flex justify-between border-b border-si-border py-1">
+                <dt className="text-si-muted">Clock speed</dt>
+                <dd className="font-mono text-si-text">
                   {inspectedDesign.chip.clockGHz.toFixed(1)} GHz
                 </dd>
               </div>
-              <div className="flex justify-between border-b border-slate-800/70 py-1">
-                <dt className="text-slate-400">Memory bandwidth</dt>
-                <dd className="font-mono text-slate-100">
+              <div className="flex justify-between border-b border-si-border py-1">
+                <dt className="text-si-muted">Memory bandwidth</dt>
+                <dd className="font-mono text-si-text">
                   {inspectedDesign.chip.bandwidthGBs} GB/s
                 </dd>
               </div>
-              <div className="flex justify-between border-b border-slate-800/70 py-1">
-                <dt className="text-slate-400">On-chip cache</dt>
-                <dd className="font-mono text-slate-100">
+              <div className="flex justify-between border-b border-si-border py-1">
+                <dt className="text-si-muted">On-chip cache</dt>
+                <dd className="font-mono text-si-text">
                   {inspectedDesign.chip.cacheKB} KB
                 </dd>
               </div>
-              <div className="flex justify-between border-b border-slate-800/70 py-1">
-                <dt className="text-slate-400">Estimated time</dt>
-                <dd className="font-mono text-slate-100">
+              <div className="flex justify-between border-b border-si-border py-1">
+                <dt className="text-si-muted">Estimated time</dt>
+                <dd className="font-mono text-si-text">
                   {formatDuration(inspectedDesign.timeSeconds)}
                 </dd>
               </div>
-              <div className="flex justify-between border-b border-slate-800/70 py-1">
-                <dt className="text-slate-400">Estimated power</dt>
-                <dd className="font-mono text-slate-100">
+              <div className="flex justify-between border-b border-si-border py-1">
+                <dt className="text-si-muted">Estimated power</dt>
+                <dd className="font-mono text-si-text">
                   {inspectedDesign.totalWatts.toFixed(1)} W
                 </dd>
               </div>
-              <div className="flex justify-between border-b border-slate-800/70 py-1">
-                <dt className="text-slate-400">Estimated energy</dt>
-                <dd className="font-mono text-slate-100">
+              <div className="flex justify-between border-b border-si-border py-1">
+                <dt className="text-si-muted">Estimated energy</dt>
+                <dd className="font-mono text-si-text">
                   {inspectedDesign.energyJoules.toFixed(2)} J
                 </dd>
               </div>
-              <div className="flex justify-between border-b border-slate-800/70 py-1">
-                <dt className="text-slate-400">Estimated area</dt>
-                <dd className="font-mono text-slate-100">
+              <div className="flex justify-between border-b border-si-border py-1">
+                <dt className="text-si-muted">Estimated area</dt>
+                <dd className="font-mono text-si-text">
                   {inspectedDesign.totalMm2.toFixed(1)} mm²
                 </dd>
               </div>
               <div className="flex justify-between py-1">
-                <dt className="text-slate-400">Estimated package cost</dt>
-                <dd className="font-mono text-slate-100">
+                <dt className="text-si-muted">Estimated package cost</dt>
+                <dd className="font-mono text-si-text">
                   {Number.isFinite(inspectedDesign.costUsd)
                     ? `$${inspectedDesign.costUsd.toFixed(0)}`
                     : 'Not viable'}
@@ -461,7 +464,7 @@ export default function Explorer({ demoPreset = null }) {
               </div>
             </dl>
           ) : (
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-si-muted">
               No feasible design to inspect under current limits.
             </p>
           )}
@@ -469,21 +472,21 @@ export default function Explorer({ demoPreset = null }) {
       </div>
 
       {/* Rejected List with Reasons */}
-      <section className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/70 p-5">
+      <section className="space-y-3 rounded-xl border border-si-border bg-si-surface p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-white">
+          <h3 className="text-sm font-semibold text-si-text">
             Sample Rejected Designs &amp; Why{' '}
-            <span className="text-xs font-normal text-slate-400">
+            <span className="text-xs font-normal text-si-muted">
               (Showing top 10 by {objective} out of {result.rejected.length} rejected)
             </span>
           </h3>
-          <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">
+          <span className="rounded bg-si-surface-muted px-2 py-0.5 text-[10px] text-si-muted">
             Simplified estimate
           </span>
         </div>
 
         {result.rejected.length === 0 ? (
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-si-muted">
             All designs in the grid fit inside the current limits.
           </p>
         ) : (
@@ -491,13 +494,13 @@ export default function Explorer({ demoPreset = null }) {
             {result.rejected.slice(0, 10).map((item) => (
               <li
                 key={item.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800/80 bg-slate-950/60 px-3 py-2"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-si-border bg-si-bg px-3 py-2"
               >
-                <span className="font-mono text-slate-200">
+                <span className="font-mono text-si-text">
                   {item.chip.cores}c · {item.chip.clockGHz.toFixed(1)} GHz ·{' '}
                   {item.chip.bandwidthGBs} GB/s · {item.chip.cacheKB / 1024} MB
                 </span>
-                <span className="text-rose-300">
+                <span className="rounded border border-si-danger si-tint-danger px-2 py-0.5 text-si-text">
                   Rejected: {item.reasons.join('; ')}
                 </span>
               </li>

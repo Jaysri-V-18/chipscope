@@ -3,12 +3,12 @@ import coefficients from '../../data/coefficients.json';
 import { simulatePipeline } from '../model/pipeline.js';
 
 const STAGE_STYLES = {
-  IF: 'bg-sky-500/25 text-sky-200 border-sky-500/40',
-  ID: 'bg-indigo-500/25 text-indigo-200 border-indigo-500/40',
-  EX: 'bg-emerald-500/25 text-emerald-200 border-emerald-500/40',
-  MEM: 'bg-purple-500/25 text-purple-200 border-purple-500/40',
-  WB: 'bg-teal-500/25 text-teal-200 border-teal-500/40',
-  stall: 'bg-rose-500/25 text-rose-200 border-rose-500/40 font-semibold',
+  IF: 'si-tint-accent text-si-text',
+  ID: 'si-tint-memory text-si-text',
+  EX: 'si-tint-calculating text-si-text',
+  MEM: 'si-tint-winner text-si-text',
+  WB: 'si-tint-success text-si-text',
+  stall: 'si-tint-danger text-si-text font-semibold',
 };
 
 /**
@@ -45,27 +45,27 @@ export default function PipelineView({ demoPreset = null }) {
 
   return (
     <div className="space-y-6">
-      <section className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/70 p-5">
+      <section className="space-y-4 rounded-xl border border-si-border bg-si-surface p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold text-white">
+            <h2 className="text-lg font-semibold text-si-text">
               5-Stage Instruction Pipeline Simulator{' '}
-              <span className="text-xs font-normal text-slate-400">
+              <span className="text-xs font-normal text-si-muted">
                 (IF · ID · EX · MEM · WB)
               </span>
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-si-muted">
               See how data dependencies and branch decisions create waiting bubbles (stalls).
             </p>
           </div>
-          <span className="rounded-full border border-sky-500/40 bg-sky-500/10 px-3 py-1 text-xs font-medium text-sky-200">
+          <span className="rounded-full border border-si-accent si-tint-accent px-3 py-1 text-xs font-medium text-si-text">
             Simplified Estimate
           </span>
         </div>
 
         {/* Built-in examples */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-slate-300">
+          <span className="text-xs font-medium text-si-muted">
             Built-in examples:
           </span>
           {cfg.examples.map((ex) => (
@@ -75,8 +75,8 @@ export default function PipelineView({ demoPreset = null }) {
               onClick={() => setCode(ex.code)}
               className={`rounded-lg border px-3 py-1.5 text-xs transition ${
                 code.trim() === ex.code.trim()
-                  ? 'border-sky-400 bg-sky-500/20 text-white'
-                  : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500'
+                  ? 'border-si-accent si-tint-accent text-si-text'
+                  : 'border-si-border bg-si-bg text-si-muted hover:border-si-accent hover:text-si-text'
               }`}
             >
               {ex.name}
@@ -89,10 +89,10 @@ export default function PipelineView({ demoPreset = null }) {
           <div className="space-y-1.5 lg:col-span-7">
             <label
               htmlFor="pipeline-code"
-              className="block text-xs font-medium text-slate-200"
+              className="block text-xs font-medium text-si-text"
             >
               Assembly lines{' '}
-              <span className="text-[11px] font-normal text-slate-400">
+              <span className="text-[11px] font-normal text-si-muted">
                 (ADD rd,rs,rt | SUB rd,rs,rt | LW rt,offset(rs) | SW rt,offset(rs) | BEQ rs,rt,label T|N)
               </span>
             </label>
@@ -102,37 +102,37 @@ export default function PipelineView({ demoPreset = null }) {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               spellCheck={false}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 font-mono text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+              className="w-full rounded-xl border border-si-border bg-si-bg p-3 font-mono text-xs text-si-text focus:border-si-accent"
             />
             {simResult.error && (
-              <p className="rounded-lg border border-rose-500/40 bg-rose-950/30 px-3 py-2 text-xs text-rose-200">
+              <p className="rounded-lg border border-si-danger si-tint-danger px-3 py-2 text-xs text-si-text">
                 {simResult.error}
               </p>
             )}
           </div>
 
           <div className="space-y-3 lg:col-span-5">
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-si-border bg-si-bg p-3.5">
               <input
                 type="checkbox"
                 checked={forwarding}
                 onChange={(e) => setForwarding(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-sky-400"
+                className="mt-0.5 h-4 w-4"
               />
               <div className="text-xs">
-                <div className="font-semibold text-slate-100">
+                <div className="font-semibold text-si-text">
                   Pass results directly between stages
                 </div>
-                <div className="text-[11px] text-slate-400">
+                <div className="text-[11px] text-si-muted">
                   Data forwarding: {forwarding ? 'ON' : 'OFF'}
                 </div>
               </div>
             </label>
 
-            <div className="space-y-1.5 rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
-              <div className="text-xs font-semibold text-slate-100">
+            <div className="space-y-1.5 rounded-xl border border-si-border bg-si-bg p-3.5">
+              <div className="text-xs font-semibold text-si-text">
                 How branches are handled{' '}
-                <span className="font-normal text-slate-400">(branch mode)</span>
+                <span className="font-normal text-si-muted">(branch mode)</span>
               </div>
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <button
@@ -140,24 +140,24 @@ export default function PipelineView({ demoPreset = null }) {
                   onClick={() => setBranchMode('alwaysStall')}
                   className={`rounded-lg border px-2.5 py-2 text-left text-xs transition ${
                     branchMode === 'alwaysStall'
-                      ? 'border-sky-400 bg-sky-500/20 text-white'
-                      : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
+                      ? 'border-si-accent si-tint-accent text-si-text'
+                      : 'border-si-border bg-si-surface text-si-muted hover:border-si-accent hover:text-si-text'
                   }`}
                 >
                   <div className="font-medium">Always wait</div>
-                  <div className="text-[10px] opacity-75">always stall (2 bubbles)</div>
+                  <div className="text-[10px] text-si-muted">always stall (2 bubbles)</div>
                 </button>
                 <button
                   type="button"
                   onClick={() => setBranchMode('predictNotTaken')}
                   className={`rounded-lg border px-2.5 py-2 text-left text-xs transition ${
                     branchMode === 'predictNotTaken'
-                      ? 'border-sky-400 bg-sky-500/20 text-white'
-                      : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
+                      ? 'border-si-accent si-tint-accent text-si-text'
+                      : 'border-si-border bg-si-surface text-si-muted hover:border-si-accent hover:text-si-text'
                   }`}
                 >
                   <div className="font-medium">Guess not taken</div>
-                  <div className="text-[10px] opacity-75">predict not-taken</div>
+                  <div className="text-[10px] text-si-muted">predict not-taken</div>
                 </button>
               </div>
             </div>
@@ -167,41 +167,41 @@ export default function PipelineView({ demoPreset = null }) {
 
       {/* Metrics + Cycle-by-Cycle Table */}
       {sim && (
-        <section className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/70 p-5">
+        <section className="space-y-4 rounded-xl border border-si-border bg-si-surface p-5">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3.5">
-              <div className="text-xs text-slate-400">
+            <div className="rounded-lg border border-si-border bg-si-bg p-3.5">
+              <div className="text-xs text-si-muted">
                 Total cycles (simplified estimate)
               </div>
-              <div className="mt-1 font-mono text-2xl font-semibold text-white">
+              <div className="mt-1 font-mono text-2xl font-semibold text-si-text">
                 {sim.totalCycles}
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3.5">
-              <div className="text-xs text-slate-400">
+            <div className="rounded-lg border border-si-border bg-si-bg p-3.5">
+              <div className="text-xs text-si-muted">
                 Wasted wait cycles (stall cycles)
               </div>
-              <div className="mt-1 font-mono text-2xl font-semibold text-rose-300">
+              <div className="mt-1 font-mono text-2xl font-semibold text-si-danger">
                 {sim.stallCycles}
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3.5">
-              <div className="text-xs text-slate-400">
+            <div className="rounded-lg border border-si-border bg-si-bg p-3.5">
+              <div className="text-xs text-si-muted">
                 Cycles per instruction (CPI)
               </div>
-              <div className="mt-1 font-mono text-2xl font-semibold text-sky-300">
+              <div className="mt-1 font-mono text-2xl font-semibold text-si-accent">
                 {sim.rows.length > 0 ? sim.cpi.toFixed(2) : '—'}
               </div>
             </div>
           </div>
 
           {sim.rows.length > 0 ? (
-            <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+            <div className="overflow-x-auto rounded-xl border border-si-border bg-si-bg p-3">
               <table className="w-full border-collapse text-center font-mono text-xs">
                 <thead>
-                  <tr className="border-b border-slate-800 text-slate-400">
+                  <tr className="border-b border-si-border text-si-muted">
                     <th className="py-2 pr-4 text-left font-sans text-xs">
                       Instruction
                     </th>
@@ -212,10 +212,10 @@ export default function PipelineView({ demoPreset = null }) {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-si-border">
                   {sim.rows.map((row, idx) => (
                     <tr key={`${idx}-${row.raw}`}>
-                      <td className="whitespace-nowrap py-2 pr-4 text-left font-semibold text-slate-200">
+                      <td className="whitespace-nowrap py-2 pr-4 text-left font-semibold text-si-text">
                         {idx + 1}. {row.raw}
                       </td>
                       {row.cells.map((stage, cIdx) => (
@@ -223,13 +223,13 @@ export default function PipelineView({ demoPreset = null }) {
                           {stage ? (
                             <span
                               className={`inline-block w-full rounded border px-1.5 py-1 text-[11px] ${
-                                STAGE_STYLES[stage] ?? 'border-slate-700 text-slate-300'
+                                STAGE_STYLES[stage] ?? 'border-si-border text-si-text'
                               }`}
                             >
                               {stage}
                             </span>
                           ) : (
-                            <span className="text-slate-700">·</span>
+                            <span className="text-si-muted">·</span>
                           )}
                         </td>
                       ))}
@@ -239,7 +239,7 @@ export default function PipelineView({ demoPreset = null }) {
               </table>
             </div>
           ) : (
-            <p className="rounded-lg border border-slate-800 bg-slate-950/60 px-4 py-3 text-xs text-slate-400">
+            <p className="rounded-lg border border-si-border bg-si-bg px-4 py-3 text-xs text-si-muted">
               Type one or more assembly instructions above (or pick a built-in example) to see the cycle-by-cycle pipeline.
             </p>
           )}
@@ -247,11 +247,11 @@ export default function PipelineView({ demoPreset = null }) {
       )}
 
       {/* Fixed Educational Assumptions */}
-      <aside className="space-y-1.5 rounded-xl border border-amber-500/30 bg-amber-950/15 p-4 text-xs text-slate-300">
-        <div className="font-semibold text-amber-200">
+      <aside className="space-y-1.5 rounded-xl border border-si-winner si-tint-winner p-4 text-xs text-si-text">
+        <div className="font-semibold text-si-text">
           Fixed Educational Pipeline Assumptions
         </div>
-        <ul className="list-disc space-y-1 pl-5 text-slate-400">
+        <ul className="list-disc space-y-1 pl-5 text-si-muted">
           <li>One instruction fetched per cycle, in order (ideal no-stall time = instructions + 4).</li>
           <li>
             Registers are written in the first half of WB and read in the second half of ID, so a

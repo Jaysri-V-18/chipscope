@@ -1,9 +1,11 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import presets from '../data/presets.json';
 import coefficients from '../data/coefficients.json';
 import { evaluate } from './model/roofline.js';
 import { powerEstimate } from './model/power.js';
 import { areaEstimate } from './model/area.js';
+import { ThemeProvider } from './ui/ThemeContext.jsx';
+import Sidebar from './ui/Sidebar.jsx';
 import HomeScreen from './ui/HomeScreen.jsx';
 import ControlsPanel from './ui/ControlsPanel.jsx';
 import ResultsPanel from './ui/ResultsPanel.jsx';
@@ -17,18 +19,7 @@ import CacheView from './ui/CacheView.jsx';
 import ValidationView from './ui/ValidationView.jsx';
 import WarpView from './ui/WarpView.jsx';
 import PipelineView from './ui/PipelineView.jsx';
-import ComingSoon from './ui/ComingSoon.jsx';
 import DemoBanner from './ui/DemoBanner.jsx';
-
-const DETAIL_VIEWS = [
-  { id: 'roofline', label: 'Roofline and Advisor', ready: true },
-  { id: 'pareto', label: 'Rejected designs and Pareto chart', ready: true },
-  { id: 'cost', label: 'Cost Lab', ready: true },
-  { id: 'validation', label: 'Validation', ready: true },
-  { id: 'cache', label: 'Cache', ready: true },
-  { id: 'gpu', label: 'GPU', ready: true },
-  { id: 'pipeline', label: 'Pipeline', ready: true },
-];
 
 const DEMO_STEPS = [
   {
@@ -71,7 +62,7 @@ const DEMO_STEPS = [
     view: 'validation',
     title: 'Real-Machine Validation',
     caption:
-      'Calibrated on the largest matmul and memory copy, the model predicts other sizes honestly: small matrices (like 256×256) fit in CPU cache and pay dispatch overhead, causing large percentage errors.',
+      'Calibrated on the largest matmul and memory copy, the model predicts other sizes honestly: small matrices (like 256×256) suffer dispatch and startup overhead, causing large percentage errors.',
   },
   {
     id: 'pipeline',
@@ -84,8 +75,32 @@ const DEMO_STEPS = [
 
 export default function App() {
   const [activeView, setActiveView] = useState('home');
-  const [detailsOpen, setDetailsOpen] = useState(false);
-  const detailsMenuRef = useRef(null);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  const [theme, setTheme] = useState(() => {
+    const initial =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: light)').matches
+        ? 'light'
+        : 'dark';
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('theme-light', initial === 'light');
+    }
+    return initial;
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('theme-light', theme === 'light');
+  }, [theme]);
+
+  const handleToggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('theme-light', next === 'light');
+    }
+    setTheme(next);
+  };
 
   const [demoActive, setDemoActive] = useState(false);
   const [demoStep, setDemoStep] = useState(0);
@@ -117,25 +132,6 @@ export default function App() {
     ...coefficients.defaultOptions,
   }));
 
-  useEffect(() => {
-    const handlePointerDown = (event) => {
-      if (detailsMenuRef.current && !detailsMenuRef.current.contains(event.target)) {
-        setDetailsOpen(false);
-      }
-    };
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setDetailsOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, []);
-
   const workload = useMemo(
     () =>
       presets.workloads.find((w) => w.id === selectedWorkloadId) ??
@@ -163,7 +159,6 @@ export default function App() {
     const step = DEMO_STEPS[index];
     if (!step) return;
     setActiveView(step.view);
-    setDetailsOpen(false);
 
     if (step.id === 'hook') {
       setHomeDemoPreset({
@@ -262,13 +257,6 @@ export default function App() {
 
   const area = useMemo(() => areaEstimate(chip), [chip]);
 
-  const activeDetailMeta = DETAIL_VIEWS.find((v) => v.id === activeView);
-
-  const selectView = (viewId) => {
-    setActiveView(viewId);
-    setDetailsOpen(false);
-  };
-
   const currentDemoMeta = DEMO_STEPS[demoStep];
   let demoActionLabel = null;
   let onDemoAction = null;
@@ -294,189 +282,132 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100">
-      <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-900/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-          <button
-            type="button"
-            onClick={() => selectView('home')}
-            className="text-left"
-          >
-            <div className="text-xl font-bold tracking-tight text-white">
-              ChipScope
-            </div>
-            <div className="text-xs text-slate-400">
-              Virtual chip explorer · simplified educational model
-            </div>
-          </button>
+    <ThemeProvider theme={theme}>
+      <div className="flex min-h-screen flex-col bg-si-bg text-si-text md:flex-row">
+        <Sidebar
+          activeView={activeView}
+          onSelectView={setActiveView}
+          onStartDemo={handleStartDemo}
+          demoActive={demoActive}
+          mobileOpen={mobileNavOpen}
+          onCloseMobile={() => setMobileNavOpen(false)}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+        />
 
-          <nav aria-label="Main navigation" className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* Mobile top bar (< 768px) with hamburger button */}
+          <header className="sticky top-0 z-30 flex items-center justify-between border-b border-si-border bg-si-surface px-4 py-3 md:hidden">
             <button
               type="button"
-              onClick={() => selectView('home')}
-              className={`rounded-lg border px-3.5 py-2 text-sm font-medium transition ${
-                activeView === 'home'
-                  ? 'border-sky-400 bg-sky-500/20 text-white'
-                  : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500 hover:text-white'
-              }`}
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={mobileNavOpen}
+              className="flex items-center gap-2 rounded-lg border border-si-border bg-si-bg px-3 py-1.5 text-sm font-medium text-si-text"
             >
-              Home
+              <span aria-hidden="true" className="text-base leading-none">
+                ☰
+              </span>
+              <span>Menu</span>
             </button>
+            <span className="text-base font-bold tracking-tight text-si-text">
+              ChipScope
+            </span>
+          </header>
 
-            <div className="relative" ref={detailsMenuRef}>
-              <button
-                type="button"
-                aria-expanded={detailsOpen}
-                aria-haspopup="menu"
-                onClick={() => setDetailsOpen((open) => !open)}
-                className={`flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-medium transition ${
-                  activeView !== 'home'
-                    ? 'border-sky-400 bg-sky-500/20 text-white'
-                    : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500 hover:text-white'
-                }`}
-              >
-                <span>
-                  {activeDetailMeta ? `Details: ${activeDetailMeta.label}` : 'Details'}
-                </span>
-                <span aria-hidden="true" className="text-xs opacity-80">
-                  ▾
-                </span>
-              </button>
+          <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-6 sm:px-6">
+            {demoActive && currentDemoMeta && (
+              <DemoBanner
+                stepIndex={demoStep}
+                totalSteps={DEMO_STEPS.length}
+                title={currentDemoMeta.title}
+                caption={currentDemoMeta.caption}
+                actionLabel={demoActionLabel}
+                onAction={onDemoAction}
+                onBack={handleDemoBack}
+                onNext={handleDemoNext}
+                onExit={handleDemoExit}
+              />
+            )}
 
-              {detailsOpen && (
-                <div
-                  role="menu"
-                  className="absolute right-0 mt-2 w-72 rounded-xl border border-slate-700 bg-slate-900 p-1.5 shadow-2xl"
-                >
-                  {DETAIL_VIEWS.map((view) => {
-                    const isSelected = activeView === view.id;
-                    return (
-                      <button
-                        key={view.id}
-                        type="button"
-                        role="menuitem"
-                        onClick={() => selectView(view.id)}
-                        className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition ${
-                          isSelected
-                            ? 'bg-sky-500/20 font-semibold text-white'
-                            : 'text-slate-200 hover:bg-slate-800'
-                        }`}
-                      >
-                        <span>{view.label}</span>
-                        {!view.ready && (
-                          <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
-                            Soon
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
+            {activeView === 'home' && <HomeScreen demoPreset={homeDemoPreset} />}
+
+            {activeView === 'roofline' && (
+              <div className="space-y-6">
+                <AssumptionsPanel />
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                  <div className="lg:col-span-5">
+                    <ControlsPanel
+                      chipPresets={presets.chips}
+                      workloadPresets={presets.workloads}
+                      selectedChipId={selectedChipId}
+                      selectedWorkloadId={selectedWorkloadId}
+                      onSelectChipPreset={handleSelectChipPreset}
+                      onSelectWorkloadPreset={setSelectedWorkloadId}
+                      chip={chip}
+                      onChangeChipField={handleChangeChipField}
+                      workload={workload}
+                      options={options}
+                      onChangeOption={handleChangeOption}
+                    />
+                  </div>
+
+                  <div className="space-y-6 lg:col-span-7">
+                    <RooflineChart
+                      chip={chip}
+                      workload={workload}
+                      options={options}
+                      result={result}
+                    />
+                    <AdvisorPanel
+                      chip={chip}
+                      workload={workload}
+                      options={options}
+                    />
+                    <ResultsPanel
+                      result={result}
+                      workload={workload}
+                      overlapMode={options.overlapMode}
+                    />
+                    <PowerAreaCard
+                      power={power}
+                      area={area}
+                      includeStatic={options.includeStatic}
+                    />
+                  </div>
                 </div>
-              )}
-            </div>
-          </nav>
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 sm:px-6">
-        {demoActive && currentDemoMeta && (
-          <DemoBanner
-            stepIndex={demoStep}
-            totalSteps={DEMO_STEPS.length}
-            title={currentDemoMeta.title}
-            caption={currentDemoMeta.caption}
-            actionLabel={demoActionLabel}
-            onAction={onDemoAction}
-            onBack={handleDemoBack}
-            onNext={handleDemoNext}
-            onExit={handleDemoExit}
-          />
-        )}
-
-        {activeView === 'home' && (
-          <HomeScreen
-            onOpenDetails={selectView}
-            onStartDemo={handleStartDemo}
-            demoPreset={homeDemoPreset}
-          />
-        )}
-
-        {activeView === 'roofline' && (
-          <div className="space-y-6">
-            <AssumptionsPanel />
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="lg:col-span-5">
-                <ControlsPanel
-                  chipPresets={presets.chips}
-                  workloadPresets={presets.workloads}
-                  selectedChipId={selectedChipId}
-                  selectedWorkloadId={selectedWorkloadId}
-                  onSelectChipPreset={handleSelectChipPreset}
-                  onSelectWorkloadPreset={setSelectedWorkloadId}
-                  chip={chip}
-                  onChangeChipField={handleChangeChipField}
-                  workload={workload}
-                  options={options}
-                  onChangeOption={handleChangeOption}
-                />
               </div>
+            )}
 
-              <div className="space-y-6 lg:col-span-7">
-                <RooflineChart
-                  chip={chip}
-                  workload={workload}
-                  options={options}
-                  result={result}
-                />
-                <AdvisorPanel
-                  chip={chip}
-                  workload={workload}
-                  options={options}
-                />
-                <ResultsPanel
-                  result={result}
-                  workload={workload}
-                  overlapMode={options.overlapMode}
-                />
-                <PowerAreaCard
-                  power={power}
-                  area={area}
-                  includeStatic={options.includeStatic}
-                />
+            {activeView === 'pareto' && <Explorer demoPreset={explorerDemoPreset} />}
+
+            {activeView === 'cost' && <CostLab demoPreset={costDemoPreset} />}
+
+            {activeView === 'validation' && <ValidationView />}
+
+            {activeView === 'cache' && <CacheView />}
+
+            {activeView === 'gpu' && <WarpView />}
+
+            {activeView === 'pipeline' && (
+              <PipelineView demoPreset={pipelineDemoPreset} />
+            )}
+
+            {activeView === 'assumptions' && (
+              <div className="mx-auto max-w-3xl space-y-4">
+                <AssumptionsPanel />
               </div>
+            )}
+          </main>
+
+          <footer className="border-t border-si-border bg-si-surface">
+            <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-si-muted sm:px-6">
+              <span>Simplified educational model. Values are illustrative.</span>
+              <span>ChipScope · Frontend-only educational tool</span>
             </div>
-          </div>
-        )}
-
-        {activeView === 'pareto' && <Explorer demoPreset={explorerDemoPreset} />}
-
-        {activeView === 'cost' && <CostLab demoPreset={costDemoPreset} />}
-
-        {activeView === 'cache' && <CacheView />}
-
-        {activeView === 'validation' && <ValidationView />}
-
-        {activeView === 'gpu' && <WarpView />}
-
-        {activeView === 'pipeline' && (
-          <PipelineView demoPreset={pipelineDemoPreset} />
-        )}
-
-        {activeDetailMeta && !activeDetailMeta.ready && (
-          <ComingSoon
-            title={activeDetailMeta.label}
-            description={activeDetailMeta.description}
-            onBackHome={() => selectView('home')}
-          />
-        )}
-      </main>
-
-      <footer className="border-t border-slate-800/80 bg-slate-900/40">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-slate-400 sm:px-6">
-          <span>Simplified educational model. Values are illustrative.</span>
-          <span>ChipScope · Frontend-only educational tool</span>
+          </footer>
         </div>
-      </footer>
-    </div>
+      </div>
+    </ThemeProvider>
   );
 }
