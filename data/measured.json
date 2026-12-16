@@ -1,0 +1,122 @@
+{
+  "generatedAtUtc": "2026-12-16T05:36:31.268515+00:00",
+  "protocol": {
+    "warmupRuns": 2,
+    "timedRuns": 7,
+    "statistic": "median"
+  },
+  "machine": {
+    "cpu": "Intel64 Family 6 Model 189 Stepping 1, GenuineIntel",
+    "os": "Windows-11-10.0.26300-SP0",
+    "logicalCores": 8,
+    "numpyVersion": "2.5.5",
+    "blasThreads": null,
+    "blasNote": "NumPy matrix multiplication uses multithreaded BLAS by default (when linked against OpenBLAS, MKL, or Accelerate)."
+  },
+  "matmuls": [
+    {
+      "id": "matmul-256",
+      "name": "Matrix Multiply 256\u00d7256 (float32)",
+      "n": 256,
+      "medianSeconds": 0.0035627999750431627,
+      "samplesSeconds": [
+        0.0035627999750431627,
+        0.007429199991747737,
+        0.005209099996136501,
+        0.005699500004993752,
+        0.003358100017067045,
+        0.0028799999854527414,
+        0.000685199978761375
+      ],
+      "achievedGFLOPS": 9.417994901494152
+    },
+    {
+      "id": "matmul-512",
+      "name": "Matrix Multiply 512\u00d7512 (float32)",
+      "n": 512,
+      "medianSeconds": 0.007211800024379045,
+      "samplesSeconds": [
+        0.009859799989499152,
+        0.008442800026386976,
+        0.007211800024379045,
+        0.002435000002151355,
+        0.00820810001459904,
+        0.006404299987480044,
+        0.0022320999996736646
+      ],
+      "achievedGFLOPS": 37.221699865854646
+    },
+    {
+      "id": "matmul-1024",
+      "name": "Matrix Multiply 1024\u00d71024 (float32)",
+      "n": 1024,
+      "medianSeconds": 0.022531800001161173,
+      "samplesSeconds": [
+        0.022531800001161173,
+        0.021054199984064326,
+        0.024983699986478314,
+        0.02580639999359846,
+        0.021145899983821437,
+        0.021888899995246902,
+        0.02846480000880547
+      ],
+      "achievedGFLOPS": 95.3090142771252
+    },
+    {
+      "id": "matmul-2048",
+      "name": "Matrix Multiply 2048\u00d72048 (float32)",
+      "n": 2048,
+      "medianSeconds": 0.150612600002205,
+      "samplesSeconds": [
+        0.15739469998516142,
+        0.14931529999012128,
+        0.14125099999364465,
+        0.1472873999737203,
+        0.21592550000059418,
+        0.1594010000117123,
+        0.150612600002205
+      ],
+      "achievedGFLOPS": 114.06661317677592
+    }
+  ],
+  "triad": {
+    "id": "memory-copy-256mb",
+    "name": "Memory Copy (256 MB float64 array)",
+    "medianSeconds": 0.025478399998974055,
+    "samplesSeconds": [
+      0.025478399998974055,
+      0.026467100018635392,
+      0.024278500000946224,
+      0.024083099997369573,
+      0.025524500000756234,
+      0.028203099995153025,
+      0.024980199988931417
+    ],
+    "achievedBandwidthGBs": 21.071610149052464
+  },
+  "cache": {
+    "id": "cache-traversal-4096",
+    "name": "Cache Traversal 4096\u00d74096 (float64 row vs column sum)",
+    "rowMedianSeconds": 0.03805199998896569,
+    "colMedianSeconds": 0.2008462999947369,
+    "rowSamplesSeconds": [
+      0.03805199998896569,
+      0.037181799998506904,
+      0.03328080000937916,
+      0.03264589997706935,
+      0.03968909999821335,
+      0.04148159999749623,
+      0.04214909998700023
+    ],
+    "colSamplesSeconds": [
+      0.21012949998839758,
+      0.2008462999947369,
+      0.20443479999084957,
+      0.19541710001067258,
+      0.2000005999871064,
+      0.1879297000123188,
+      0.20743290000245906
+    ],
+    "slowdownRatio": 5.2782061403599885
+  }
+}

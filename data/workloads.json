@@ -1,0 +1,89 @@
+{
+  "notes": "Single shared benchmark workload definitions used by BOTH validation/benchmark.py and src/ui/ValidationView.jsx.",
+  "protocol": {
+    "warmupRuns": 2,
+    "timedRuns": 7,
+    "statistic": "median"
+  },
+  "matmuls": [
+    {
+      "id": "matmul-256",
+      "kind": "matmul",
+      "name": "Matrix Multiply 256×256 (float32)",
+      "n": 256,
+      "dtype": "float32",
+      "elementBytes": 4,
+      "flops": 33554432,
+      "bytesMoved": 786432,
+      "parallelFraction": 0.99,
+      "bytesAssumption": "matmul n x n float32 moves at least 3 * n^2 * 4 bytes (reading two inputs and writing one output, assuming ideal cache reuse).",
+      "units": { "flops": "FLOP", "bytesMoved": "bytes" }
+    },
+    {
+      "id": "matmul-512",
+      "kind": "matmul",
+      "name": "Matrix Multiply 512×512 (float32)",
+      "n": 512,
+      "dtype": "float32",
+      "elementBytes": 4,
+      "flops": 268435456,
+      "bytesMoved": 3145728,
+      "parallelFraction": 0.99,
+      "bytesAssumption": "matmul n x n float32 moves at least 3 * n^2 * 4 bytes (reading two inputs and writing one output, assuming ideal cache reuse).",
+      "units": { "flops": "FLOP", "bytesMoved": "bytes" }
+    },
+    {
+      "id": "matmul-1024",
+      "kind": "matmul",
+      "name": "Matrix Multiply 1024×1024 (float32)",
+      "n": 1024,
+      "dtype": "float32",
+      "elementBytes": 4,
+      "flops": 2147483648,
+      "bytesMoved": 12582912,
+      "parallelFraction": 0.99,
+      "bytesAssumption": "matmul n x n float32 moves at least 3 * n^2 * 4 bytes (reading two inputs and writing one output, assuming ideal cache reuse).",
+      "units": { "flops": "FLOP", "bytesMoved": "bytes" }
+    },
+    {
+      "id": "matmul-2048",
+      "kind": "matmul",
+      "name": "Matrix Multiply 2048×2048 (float32)",
+      "n": 2048,
+      "dtype": "float32",
+      "elementBytes": 4,
+      "flops": 17179869184,
+      "bytesMoved": 50331648,
+      "parallelFraction": 0.99,
+      "bytesAssumption": "matmul n x n float32 moves at least 3 * n^2 * 4 bytes (reading two inputs and writing one output, assuming ideal cache reuse).",
+      "units": { "flops": "FLOP", "bytesMoved": "bytes" }
+    }
+  ],
+  "triad": {
+    "id": "memory-copy-256mb",
+    "kind": "copy",
+    "name": "Memory Copy (256 MB float64 array)",
+    "dtype": "float64",
+    "elementBytes": 8,
+    "elements": 33554432,
+    "arrayBytes": 268435456,
+    "flops": 0,
+    "bytesMoved": 536870912,
+    "parallelFraction": 0.99,
+    "bytesAssumption": "Copying a 256 MB array reads 256 MB from source and writes 256 MB to destination = 536,870,912 bytes minimum, with ~0 floating-point ops.",
+    "units": { "flops": "FLOP", "bytesMoved": "bytes" }
+  },
+  "cache": {
+    "id": "cache-traversal-4096",
+    "kind": "cache",
+    "name": "Cache Traversal 4096×4096 (float64 row vs column sum)",
+    "rows": 4096,
+    "cols": 4096,
+    "dtype": "float64",
+    "elementBytes": 8,
+    "flops": 16777216,
+    "bytesMoved": 134217728,
+    "bytesAssumption": "Summing a 4096 x 4096 float64 array reads at least 4096 * 4096 * 8 = 134,217,728 bytes; column-by-column striding jumps 32 KB per element.",
+    "units": { "flops": "FLOP", "bytesMoved": "bytes" }
+  }
+}

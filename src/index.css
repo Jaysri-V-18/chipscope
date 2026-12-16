@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@layer base {
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+  }
+}
+
+@keyframes winnerSwap {
+  0% {
+    opacity: 0.35;
+    transform: translateY(6px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-winner-swap {
+  animation: winnerSwap 280ms ease-out;
+}

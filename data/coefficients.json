@@ -1,0 +1,211 @@
+{
+  "illustrativeNote": "All coefficients and slider ranges are simplified illustrative values for educational modeling only.",
+  "notes": "Illustrative coefficients only — NOT real silicon process parameters. Adjust these values to explore how power and die area scale qualitatively.",
+  "defaultOptions": {
+    "eta": 0.6,
+    "overlapMode": "ideal",
+    "useAmdahl": true,
+    "includeStatic": false,
+    "voltageFollowsFrequency": false
+  },
+  "power": {
+    "notes": "Illustrative power coefficients: per-core dynamic = activity * cEff * V^2 * clockGHz; memory = memWattsPerGBs * bandwidthGBs; optional static = cores * staticWattsPerCore; DVFS voltage = vBase + vSlope * clockGHz. defaultActivity (0.2) is used if chip.activity is omitted.",
+    "cEff": 1.6,
+    "defaultActivity": 0.2,
+    "memWattsPerGBs": 0.06,
+    "staticWattsPerCore": 0.35,
+    "vBase": 0.55,
+    "vSlope": 0.15
+  },
+  "area": {
+    "notes": "Illustrative silicon area coefficients (mm^2): totalMm2 = cores * coreMm2 + cacheKB * mm2PerKB + memoryPhyMm2PerGBs * bandwidthGBs + fixedUncoreMm2.",
+    "coreMm2": 3.5,
+    "mm2PerKB": 0.0012,
+    "memoryPhyMm2PerGBs": 0.03,
+    "fixedUncoreMm2": 30
+  },
+  "bottleneck": {
+    "notes": "Illustrative upgrade-advisor coefficient: doubling on-chip cache reduces off-chip bytesMoved by cacheDoublingBytesFactor (0.75 = 25% less memory traffic). Educational heuristic only.",
+    "cacheDoublingBytesFactor": 0.75
+  },
+  "costAndYield": {
+    "notes": "All cost and defect values are illustrative, not vendor data. Used solely for simplified educational yield and chiplet packaging comparisons.",
+    "label": "illustrative, not vendor data",
+    "reticleWarningMm2": 800,
+    "reticleLimitNoteMm2": 858,
+    "defaults": {
+      "yieldModel": "negativeBinomial",
+      "alpha": 2.0,
+      "dieAreaMm2": 400,
+      "defectDensityPerCm2": 0.15,
+      "waferDiameterMm": 300,
+      "waferCost": 12000,
+      "scribeMm": 0.1,
+      "edgeExclusionMm": 3.0,
+      "chipletCount": 4,
+      "d2dOverhead": 0.08,
+      "nonSplittableMm2": 60,
+      "kgdEnabled": true,
+      "testCoverage": 0.95,
+      "testCost": 8,
+      "assemblyYield": 0.99,
+      "interposerYield": 0.96,
+      "packagingBase": 15,
+      "packagingPerChiplet": 12,
+      "assemblyCost": 15
+    },
+    "ranges": {
+      "dieAreaMm2": { "min": 80, "max": 900, "step": 10 },
+      "defectDensityPerCm2": { "min": 0.02, "max": 0.6, "step": 0.01 },
+      "waferDiameterMm": { "min": 150, "max": 450, "step": 25 },
+      "waferCost": { "min": 2000, "max": 30000, "step": 500 },
+      "chipletCount": { "min": 1, "max": 8, "step": 1 },
+      "d2dOverhead": { "min": 0.0, "max": 0.3, "step": 0.01 },
+      "testCoverage": { "min": 0.0, "max": 1.0, "step": 0.01 },
+      "assemblyYield": { "min": 0.9, "max": 1.0, "step": 0.002 },
+      "packagingPerChiplet": { "min": 2, "max": 60, "step": 1 },
+      "nonSplittableMm2": { "min": 0, "max": 150, "step": 5 }
+    },
+    "chartSweep": {
+      "minAreaMm2": 50,
+      "maxAreaMm2": 900,
+      "steps": 35
+    },
+    "notModelled": [
+      "Parametric yield (chips that function logically but miss speed or power targets)",
+      "Systematic defects (layout-sensitive hotspots or lithographic weak spots)",
+      "Redundancy (fusing off defective cores or cache banks to salvage partial dies)"
+    ]
+  },
+  "explore": {
+    "notes": "Illustrative discrete design-space grid and default constraints for educational exploration.",
+    "baselineChipId": "laptop-cpu",
+    "baseChipDefaults": {
+      "flopsPerCycle": 64,
+      "voltage": 1.0,
+      "activity": 0.65
+    },
+    "grid": {
+      "cores": [4, 8, 16, 32, 64, 96, 128, 192],
+      "clockGHz": [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0],
+      "bandwidthGBs": [50, 100, 200, 400, 800, 1200, 2000, 3000],
+      "cacheKB": [4096, 8192, 16384, 32768, 65536]
+    },
+    "defaultConstraints": {
+      "maxWatts": 50,
+      "maxMm2": 100
+    },
+    "constraintRanges": {
+      "maxWatts": { "min": 30, "max": 600, "step": 10 },
+      "maxMm2": { "min": 60, "max": 900, "step": 10 }
+    },
+    "robustness": {
+      "etas": [0.3, 0.6, 0.9],
+      "overlapModes": ["ideal", "none"]
+    }
+  },
+  "cache": {
+    "notes": "Illustrative cache timing and simulator defaults (cycles). Not real CPU latency measurements.",
+    "illustrativeLabel": "illustrative",
+    "timing": {
+      "hitTime": 1,
+      "missPenalty": 100
+    },
+    "defaults": {
+      "rows": 16,
+      "cols": 16,
+      "elementBytes": 4,
+      "cacheSizeBytes": 256,
+      "associativity": 2,
+      "blockSizeBytes": 32
+    },
+    "options": {
+      "cacheSizesBytes": [64, 128, 256, 512, 1024],
+      "associativities": [1, 2, 4],
+      "blockSizesBytes": [4, 8, 16, 32, 64]
+    },
+    "validationCacheModel": {
+      "notes": "Illustrative L1-like cache configuration and scaled sub-grid used by ValidationView when calling predictedSlowdownRatio() so browser simulation stays fast.",
+      "rows": 256,
+      "cols": 256,
+      "elementBytes": 8,
+      "cacheSizeBytes": 4096,
+      "associativity": 4,
+      "blockSizeBytes": 64
+    }
+  },
+  "warp": {
+    "notes": "Illustrative GPU warp divergence defaults (32-lane SIMT lockstep model).",
+    "warpSize": 32,
+    "defaults": {
+      "ifPercent": 50,
+      "ifBranchCycles": 10,
+      "elseBranchCycles": 10
+    },
+    "ranges": {
+      "ifPercent": { "min": 0, "max": 100, "step": 1 },
+      "branchCycles": { "min": 1, "max": 40, "step": 1 }
+    }
+  },
+  "pipeline": {
+    "notes": "Illustrative 5-stage classic pipeline simulator defaults and built-in assembly examples.",
+    "defaults": {
+      "forwarding": true,
+      "branchMode": "predictNotTaken"
+    },
+    "examples": [
+      {
+        "id": "raw-hazard",
+        "name": "Back-to-back data dependency",
+        "code": "ADD R1,R2,R3\nSUB R4,R1,R5"
+      },
+      {
+        "id": "load-use",
+        "name": "Load-use delay",
+        "code": "LW R1,0(R2)\nADD R3,R1,R4\nSUB R5,R3,R6"
+      },
+      {
+        "id": "branch-taken",
+        "name": "Branch taken (control hazard)",
+        "code": "BEQ R1,R2,L1 T\nADD R3,R4,R5\nADD R6,R7,R8"
+      }
+    ]
+  },
+  "demo": {
+    "notes": "Guided 3-minute walkthrough step presets (illustrative).",
+    "costSmallDie": {
+      "dieAreaMm2": 120,
+      "defectDensityPerCm2": 0.05,
+      "chipletCount": 4,
+      "nonSplittableMm2": 30,
+      "packagingBase": 20,
+      "packagingPerChiplet": 20
+    },
+    "costLargeDie": {
+      "dieAreaMm2": 800,
+      "defectDensityPerCm2": 0.45,
+      "yieldModel": "poisson",
+      "chipletCount": 4,
+      "nonSplittableMm2": 60,
+      "packagingBase": 10,
+      "packagingPerChiplet": 8
+    },
+    "pipelineCode": "ADD R1,R2,R3\nSUB R4,R1,R5"
+  },
+  "ranges": {
+    "cores": { "min": 1, "max": 256, "step": 1 },
+    "clockGHz": { "min": 0.5, "max": 5.0, "step": 0.1 },
+    "flopsPerCycle": { "min": 1, "max": 512, "step": 1 },
+    "bandwidthGBs": { "min": 10, "max": 4000, "step": 10 },
+    "cacheKB": { "min": 256, "max": 131072, "step": 256 },
+    "voltage": { "min": 0.5, "max": 1.5, "step": 0.05 },
+    "activity": { "min": 0.1, "max": 1.0, "step": 0.05 },
+    "eta": { "min": 0.1, "max": 1.0, "step": 0.05 }
+  },
+  "assumptions": [
+    "Roofline is an upper bound, not a prediction.",
+    "Ideal overlap assumes compute and memory transfer overlap perfectly; real chips fall in between.",
+    "Amdahl is applied once, in compute time only.",
+    "All values are illustrative."
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "illustrativeNote": "All values in this file are simplified illustrative estimates for educational exploration only, not real hardware specifications or production benchmarks.",
+  "workloads": [
+    {
+      "id": "llm-text-gen",
+      "name": "LLM Text Generation",
+      "shortLabel": "Generating AI text one word at a time",
+      "reason": "Generating each token reads huge model weights from memory while doing only a few math operations per byte, so it spends most of its time waiting for memory.",
+      "isIllustrative": true,
+      "flops": 15000000000,
+      "bytesMoved": 10000000000,
+      "parallelFraction": 0.96
+    },
+    {
+      "id": "image-blur",
+      "name": "Image Blur Filter",
+      "shortLabel": "Smoothing pixels across a large image",
+      "reason": "Each pixel reads neighboring pixels from memory and runs a modest amount of math, placing it near the boundary between waiting for memory and doing math.",
+      "isIllustrative": true,
+      "flops": 80000000000,
+      "bytesMoved": 8000000000,
+      "parallelFraction": 0.98
+    },
+    {
+      "id": "dense-matmul",
+      "name": "Dense Matrix Multiply",
+      "shortLabel": "Multiplying large tables of numbers",
+      "reason": "Values loaded into fast on-chip storage are reused many times for arithmetic, so the chip spends most of its time doing math rather than waiting for memory.",
+      "isIllustrative": true,
+      "flops": 2000000000000,
+      "bytesMoved": 10000000000,
+      "parallelFraction": 0.99
+    }
+  ],
+  "chips": [
+    {
+      "id": "laptop-cpu",
+      "name": "Laptop CPU",
+      "description": "Few fast general-purpose cores with modest memory bandwidth.",
+      "isIllustrative": true,
+      "cores": 8,
+      "clockGHz": 3.2,
+      "flopsPerCycle": 16,
+      "bandwidthGBs": 60,
+      "cacheKB": 16384,
+      "voltage": 1.1,
+      "activity": 0.7
+    },
+    {
+      "id": "mid-gpu",
+      "name": "Mid GPU",
+      "description": "Many parallel cores paired with high-throughput graphics memory.",
+      "isIllustrative": true,
+      "cores": 64,
+      "clockGHz": 1.8,
+      "flopsPerCycle": 128,
+      "bandwidthGBs": 450,
+      "cacheKB": 32768,
+      "voltage": 0.95,
+      "activity": 0.8
+    },
+    {
+      "id": "big-gpu",
+      "name": "Big GPU",
+      "description": "Massive parallel core array with wide stacked memory bandwidth.",
+      "isIllustrative": true,
+      "cores": 128,
+      "clockGHz": 1.9,
+      "flopsPerCycle": 256,
+      "bandwidthGBs": 2000,
+      "cacheKB": 65536,
+      "voltage": 0.9,
+      "activity": 0.85
+    }
+  ]
+}
